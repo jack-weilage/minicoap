@@ -103,16 +103,28 @@ pub struct Complete;
 /// ```
 pub struct MessageBuilder<'buf, State> {
     buffer: &'buf mut [u8],
-    /// Header bytes: version/type/token length, code, and message ID. Kept here so
-    /// the fixed-size writes need no runtime index. Copied into `buffer` by `token`
-    /// or `no_token`, before any option or payload is written.
-    head: [u8; 4],
     offset: usize,
     last_option_number: u16,
     _state: PhantomData<State>,
 }
 
 impl<'buf, State> MessageBuilder<'buf, State> {
+    fn into_state<Next>(self) -> MessageBuilder<'buf, Next> {
+        MessageBuilder {
+            buffer: self.buffer,
+            offset: self.offset,
+            last_option_number: self.last_option_number,
+            _state: PhantomData,
+        }
+    }
+
+    fn write_message_id(&mut self, id: u16) {
+        if let Some([_, _, rest @ ..]) = self.buffer.first_chunk_mut::<4>() {
+            *rest = id.to_be_bytes();
+        }
+        self.offset = 4;
+    }
+
     /// Returns the remaining space in the buffer.
     pub fn remaining_buffer(&self) -> usize {
         self.buffer.len() - self.offset
@@ -128,7 +140,6 @@ impl<'buf> MessageBuilder<'buf, NeedsHeader> {
 
         Ok(MessageBuilder {
             buffer,
-            head: [0; 4],
             offset: 0,
             last_option_number: 0,
             _state: PhantomData,
@@ -168,19 +179,16 @@ impl<'buf> MessageBuilder<'buf, NeedsHeader> {
     }
 
     fn start<Next>(mut self, msg_type: MessageType, code: Code) -> MessageBuilder<'buf, Next> {
+        // `new` checked that the buffer holds the 4-byte header.
         // ver 0..2 | msg_type 2..4 | token_len 4..8 (set later)
-        self.head[0] = (VERSION << 6) | (u8::from(msg_type)) << 4;
-        self.head[1] = code.into();
+        if let Some([first, second, ..]) = self.buffer.first_chunk_mut::<4>() {
+            *first = (VERSION << 6) | (u8::from(msg_type) << 4);
+            *second = code.into();
+        }
 
         self.offset = 2;
 
-        MessageBuilder {
-            buffer: self.buffer,
-            head: self.head,
-            offset: self.offset,
-            last_option_number: self.last_option_number,
-            _state: PhantomData,
-        }
+        self.into_state()
     }
 
     /// Construct a request with a code from the corresponding family.
@@ -257,40 +265,16 @@ impl<'buf> MessageBuilder<'buf, NeedsHeader> {
 impl<'buf> MessageBuilder<'buf, NeedsEmptyMessageId> {
     /// Set the message ID. This completes an Empty message.
     pub fn message_id(mut self, id: u16) -> MessageBuilder<'buf, Complete> {
-        let [hi, lo] = id.to_be_bytes();
-        self.head[2] = hi;
-        self.head[3] = lo;
-
-        // `new` checked that the buffer holds the 4-byte header.
-        if let Some(header) = self.buffer.first_chunk_mut() {
-            *header = self.head;
-        }
-
-        MessageBuilder {
-            buffer: self.buffer,
-            head: self.head,
-            offset: 4,
-            last_option_number: self.last_option_number,
-            _state: PhantomData,
-        }
+        self.write_message_id(id);
+        self.into_state()
     }
 }
 
 impl<'buf> MessageBuilder<'buf, NeedsMessageId> {
     /// Set the message ID for the packet.
     pub fn message_id(mut self, id: u16) -> MessageBuilder<'buf, NeedsToken> {
-        let [hi, lo] = id.to_be_bytes();
-        self.head[2] = hi;
-        self.head[3] = lo;
-        self.offset += 2;
-
-        MessageBuilder {
-            buffer: self.buffer,
-            head: self.head,
-            offset: self.offset,
-            last_option_number: self.last_option_number,
-            _state: PhantomData,
-        }
+        self.write_message_id(id);
+        self.into_state()
     }
 }
 
@@ -303,34 +287,17 @@ impl<'buf> MessageBuilder<'buf, NeedsToken> {
         }
 
         // Update TKL in header.
-        self.head[0] |= token_len as u8 & 0x0F;
-
+        if let Some(first) = self.buffer.first_mut() {
+            *first |= token_len as u8;
+        }
         self.offset = write_bytes(self.buffer, self.offset, token)?;
-        write_bytes(self.buffer, 0, &self.head)?;
 
-        Ok(MessageBuilder {
-            buffer: self.buffer,
-            head: self.head,
-            offset: self.offset,
-            last_option_number: self.last_option_number,
-            _state: PhantomData,
-        })
+        Ok(self.into_state())
     }
 
     /// Skip adding a token (uses a zero-length token)
     pub fn no_token(self) -> MessageBuilder<'buf, NeedsPayload> {
-        // `new` checked that the buffer holds the 4-byte header.
-        if let Some(header) = self.buffer.first_chunk_mut() {
-            *header = self.head;
-        }
-
-        MessageBuilder {
-            buffer: self.buffer,
-            head: self.head,
-            offset: self.offset,
-            last_option_number: self.last_option_number,
-            _state: PhantomData,
-        }
+        self.into_state()
     }
 }
 
@@ -353,8 +320,12 @@ impl<'buf> MessageBuilder<'buf, NeedsPayload> {
         option_number: impl Into<OptionNumber>,
         value: &[u8],
     ) -> BuilderResult<'buf, NeedsPayload> {
-        let option_number = u16::from(option_number.into());
+        self.write_option(u16::from(option_number.into()), value)?;
+        Ok(self)
+    }
 
+    // Apart from `option`, so that there is one copy of it that does not move the builder.
+    fn write_option(&mut self, option_number: u16, value: &[u8]) -> Result<(), CoapBuildError> {
         if option_number < self.last_option_number {
             return Err(CoapBuildError::OptionNumberOutOfOrder);
         }
@@ -372,7 +343,7 @@ impl<'buf> MessageBuilder<'buf, NeedsPayload> {
 
         self.last_option_number = option_number;
 
-        Ok(self)
+        Ok(())
     }
 
     /// Add an option with a UTF8 string value.
@@ -407,24 +378,12 @@ impl<'buf> MessageBuilder<'buf, NeedsPayload> {
         let cursor = write_bytes(self.buffer, self.offset, &[0xFF])?;
         self.offset = write_bytes(self.buffer, cursor, payload)?;
 
-        Ok(MessageBuilder {
-            buffer: self.buffer,
-            head: self.head,
-            offset: self.offset,
-            last_option_number: self.last_option_number,
-            _state: PhantomData,
-        })
+        Ok(self.into_state())
     }
 
     /// Skips adding a payload to the packet.
     pub fn no_payload(self) -> MessageBuilder<'buf, Complete> {
-        MessageBuilder {
-            buffer: self.buffer,
-            head: self.head,
-            offset: self.offset,
-            last_option_number: self.last_option_number,
-            _state: PhantomData,
-        }
+        self.into_state()
     }
 }
 
