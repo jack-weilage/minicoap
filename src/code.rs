@@ -288,6 +288,11 @@ impl Code {
     /// Source: [RFC 8132 2.2](https://datatracker.ietf.org/doc/html/rfc8132#section-2.2),
     /// [RFC 8132 3.4](https://datatracker.ietf.org/doc/html/rfc8132#section-3.4)
     pub const UNPROCESSABLE_ENTITY: Self = Self(coap_code!(4, 22));
+    /// This Response Code is like HTTP 429 "Too Many Requests" but uses the Max-Age Option in
+    /// place of the "Retry-After" header field to indicate the number of seconds after which to retry.
+    ///
+    /// Source: [RFC 8516 3](https://datatracker.ietf.org/doc/html/rfc8516#section-3)
+    pub const TOO_MANY_REQUESTS: Self = Self(coap_code!(4, 29));
     /// This Response Code is like HTTP 500 "Internal Server Error".
     ///
     /// Source: [RFC 7252 5.9.3.1](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.1)
@@ -314,6 +319,11 @@ impl Code {
     ///
     /// Source: [RFC 7252 5.9.3.6](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.6)
     pub const PROXYING_NOT_SUPPORTED: Self = Self(coap_code!(5, 05));
+    /// A proxy received a request whose Hop-Limit Option reached 0, which usually means that the
+    /// request is in a loop.
+    ///
+    /// Source: [RFC 8768 3](https://datatracker.ietf.org/doc/html/rfc8768#section-3)
+    pub const HOP_LIMIT_REACHED: Self = Self(coap_code!(5, 08));
 
     /// The upper three bits of the code.
     pub const fn class(self) -> u8 {

@@ -222,6 +222,200 @@ impl ContentFormat {
     ///
     /// Source: [RFC 9254](https://datatracker.ietf.org/doc/html/rfc9254)
     pub const APPLICATION_YANG_DATA_CBOR_SID: Self = Self(140);
+    /// application/coap-group+json
+    ///
+    /// Source: [RFC 7390](https://datatracker.ietf.org/doc/html/rfc7390)
+    pub const APPLICATION_COAP_GROUP_JSON: Self = Self(256);
+    /// application/concise-problem-details+cbor
+    ///
+    /// Source: [RFC 9290](https://datatracker.ietf.org/doc/html/rfc9290)
+    pub const APPLICATION_CONCISE_PROBLEM_DETAILS_CBOR: Self = Self(257);
+    /// application/swid+cbor
+    ///
+    /// Source: [RFC 9393](https://datatracker.ietf.org/doc/html/rfc9393)
+    pub const APPLICATION_SWID_CBOR: Self = Self(258);
+    /// application/pkixcmp
+    ///
+    /// Source: [RFC 9482](https://datatracker.ietf.org/doc/html/rfc9482)
+    pub const APPLICATION_PKIXCMP: Self = Self(259);
+    /// application/yang-sid+json
+    ///
+    /// Source: [RFC 9595](https://datatracker.ietf.org/doc/html/rfc9595)
+    pub const APPLICATION_YANG_SID_JSON: Self = Self(260);
+    /// application/ace-groupcomm+cbor
+    ///
+    /// Source: [RFC 9594](https://datatracker.ietf.org/doc/html/rfc9594)
+    pub const APPLICATION_ACE_GROUPCOMM_CBOR: Self = Self(261);
+    /// application/ace-trl+cbor
+    ///
+    /// Source: [RFC 9770](https://datatracker.ietf.org/doc/html/rfc9770)
+    pub const APPLICATION_ACE_TRL_CBOR: Self = Self(262);
+    /// application/eat+cwt
+    ///
+    /// Source: [RFC 9782](https://datatracker.ietf.org/doc/html/rfc9782)
+    pub const APPLICATION_EAT_CWT: Self = Self(263);
+    /// application/eat+jwt
+    ///
+    /// Source: [RFC 9782](https://datatracker.ietf.org/doc/html/rfc9782)
+    pub const APPLICATION_EAT_JWT: Self = Self(264);
+    /// application/eat-bun+cbor
+    ///
+    /// Source: [RFC 9782](https://datatracker.ietf.org/doc/html/rfc9782)
+    pub const APPLICATION_EAT_BUN_CBOR: Self = Self(265);
+    /// application/eat-bun+json
+    ///
+    /// Source: [RFC 9782](https://datatracker.ietf.org/doc/html/rfc9782)
+    pub const APPLICATION_EAT_BUN_JSON: Self = Self(266);
+    /// application/eat-ucs+cbor
+    ///
+    /// Source: [RFC 9782](https://datatracker.ietf.org/doc/html/rfc9782)
+    pub const APPLICATION_EAT_UCS_CBOR: Self = Self(267);
+    /// application/eat-ucs+json
+    ///
+    /// Source: [RFC 9782](https://datatracker.ietf.org/doc/html/rfc9782)
+    pub const APPLICATION_EAT_UCS_JSON: Self = Self(268);
+    /// application/coap-eap
+    ///
+    /// Source: [RFC 9820](https://datatracker.ietf.org/doc/html/rfc9820)
+    pub const APPLICATION_COAP_EAP: Self = Self(269);
+    /// application/dots+cbor
+    ///
+    /// Source: [RFC 9132](https://datatracker.ietf.org/doc/html/rfc9132)
+    pub const APPLICATION_DOTS_CBOR: Self = Self(271);
+    /// application/missing-blocks+cbor-seq
+    ///
+    /// Source: [RFC 9177](https://datatracker.ietf.org/doc/html/rfc9177)
+    pub const APPLICATION_MISSING_BLOCKS_CBOR_SEQ: Self = Self(272);
+    /// application/cmw+cbor
+    ///
+    /// Source: [RFC 9999](https://datatracker.ietf.org/doc/html/rfc9999)
+    pub const APPLICATION_CMW_CBOR: Self = Self(273);
+    /// application/cmw+json
+    ///
+    /// Source: [RFC 9999](https://datatracker.ietf.org/doc/html/rfc9999)
+    pub const APPLICATION_CMW_JSON: Self = Self(274);
+    /// application/cmw+cose
+    ///
+    /// Source: [RFC 9999](https://datatracker.ietf.org/doc/html/rfc9999)
+    pub const APPLICATION_CMW_COSE: Self = Self(275);
+    /// application/cmw+jws
+    ///
+    /// Source: [RFC 9999](https://datatracker.ietf.org/doc/html/rfc9999)
+    pub const APPLICATION_CMW_JWS: Self = Self(276);
+    /// application/scitt-statement+cose
+    ///
+    /// Source: [RFC 9943](https://datatracker.ietf.org/doc/html/rfc9943)
+    pub const APPLICATION_SCITT_STATEMENT_COSE: Self = Self(277);
+    /// application/scitt-receipt+cose
+    ///
+    /// Source: [RFC 9943](https://datatracker.ietf.org/doc/html/rfc9943)
+    pub const APPLICATION_SCITT_RECEIPT_COSE: Self = Self(278);
+    /// application/pkcs7-mime; smime-type=server-generated-key
+    ///
+    /// Source: [RFC 9148](https://datatracker.ietf.org/doc/html/rfc9148)
+    pub const APPLICATION_PKCS7_SERVER_GENERATED_KEY: Self = Self(280);
+    /// application/pkcs7-mime; smime-type=certs-only
+    ///
+    /// Source: [RFC 9148](https://datatracker.ietf.org/doc/html/rfc9148)
+    pub const APPLICATION_PKCS7_CERTS_ONLY: Self = Self(281);
+    /// application/pkcs8
+    ///
+    /// Source: [RFC 9148](https://datatracker.ietf.org/doc/html/rfc9148)
+    pub const APPLICATION_PKCS8: Self = Self(284);
+    /// application/csrattrs
+    ///
+    /// Source: [RFC 9148](https://datatracker.ietf.org/doc/html/rfc9148)
+    pub const APPLICATION_CSRATTRS: Self = Self(285);
+    /// application/pkcs10
+    ///
+    /// Source: [RFC 9148](https://datatracker.ietf.org/doc/html/rfc9148)
+    pub const APPLICATION_PKCS10: Self = Self(286);
+    /// application/pkix-cert
+    ///
+    /// Source: [RFC 9148](https://datatracker.ietf.org/doc/html/rfc9148)
+    pub const APPLICATION_PKIX_CERT: Self = Self(287);
+    /// application/aif+cbor
+    ///
+    /// Source: [RFC 9237](https://datatracker.ietf.org/doc/html/rfc9237)
+    pub const APPLICATION_AIF_CBOR: Self = Self(290);
+    /// application/aif+json
+    ///
+    /// Source: [RFC 9237](https://datatracker.ietf.org/doc/html/rfc9237)
+    pub const APPLICATION_AIF_JSON: Self = Self(291);
+    /// application/measured-component+cbor
+    ///
+    /// Source: [RFC 10013](https://datatracker.ietf.org/doc/html/rfc10013)
+    pub const APPLICATION_MEASURED_COMPONENT_CBOR: Self = Self(295);
+    /// application/measured-component+json
+    ///
+    /// Source: [RFC 10013](https://datatracker.ietf.org/doc/html/rfc10013)
+    pub const APPLICATION_MEASURED_COMPONENT_JSON: Self = Self(296);
+    /// application/senml+xml
+    ///
+    /// Source: [RFC 8428](https://datatracker.ietf.org/doc/html/rfc8428)
+    pub const APPLICATION_SENML_XML: Self = Self(310);
+    /// application/sensml+xml
+    ///
+    /// Source: [RFC 8428](https://datatracker.ietf.org/doc/html/rfc8428)
+    pub const APPLICATION_SENSML_XML: Self = Self(311);
+    /// application/senml-etch+json
+    ///
+    /// Source: [RFC 8790](https://datatracker.ietf.org/doc/html/rfc8790)
+    pub const APPLICATION_SENML_ETCH_JSON: Self = Self(320);
+    /// application/senml-etch+cbor
+    ///
+    /// Source: [RFC 8790](https://datatracker.ietf.org/doc/html/rfc8790)
+    pub const APPLICATION_SENML_ETCH_CBOR: Self = Self(322);
+    /// application/yang-data+cbor
+    ///
+    /// Source: [RFC 9254](https://datatracker.ietf.org/doc/html/rfc9254)
+    pub const APPLICATION_YANG_DATA_CBOR: Self = Self(340);
+    /// application/yang-data+cbor; id=name
+    ///
+    /// Source: [RFC 9254](https://datatracker.ietf.org/doc/html/rfc9254)
+    pub const APPLICATION_YANG_DATA_CBOR_NAME: Self = Self(341);
+    /// application/td+json
+    ///
+    /// Source: [Web of Things (WoT) Thing Description
+    /// 1.1](https://www.w3.org/TR/wot-thing-description11/)
+    pub const APPLICATION_TD_JSON: Self = Self(432);
+    /// application/tm+json
+    ///
+    /// Source: [Web of Things (WoT) Thing Description
+    /// 1.1](https://www.w3.org/TR/wot-thing-description11/)
+    pub const APPLICATION_TM_JSON: Self = Self(433);
+    /// application/sdf+json
+    ///
+    /// Source: [RFC 9880](https://datatracker.ietf.org/doc/html/rfc9880)
+    pub const APPLICATION_SDF_JSON: Self = Self(434);
+    /// application/dns-message
+    ///
+    /// Source: [RFC 9953](https://datatracker.ietf.org/doc/html/rfc9953)
+    pub const APPLICATION_DNS_MESSAGE: Self = Self(553);
+    /// application/uccs+cbor
+    ///
+    /// Source: [RFC 9781](https://datatracker.ietf.org/doc/html/rfc9781)
+    pub const APPLICATION_UCCS_CBOR: Self = Self(601);
+    /// application/vnd.ocf+cbor
+    ///
+    /// Source: Open Connectivity Foundation (OCF) specifications
+    pub const APPLICATION_VND_OCF_CBOR: Self = Self(10000);
+    /// application/oscore
+    ///
+    /// Source: [RFC 8613](https://datatracker.ietf.org/doc/html/rfc8613)
+    pub const APPLICATION_OSCORE: Self = Self(10001);
+    /// application/vnd.oma.lwm2m+tlv
+    ///
+    /// Source: OMA-TS-LightweightM2M-V1_0
+    pub const APPLICATION_VND_OMA_LWM2M_TLV: Self = Self(11542);
+    /// application/vnd.oma.lwm2m+json
+    ///
+    /// Source: OMA-TS-LightweightM2M-V1_0
+    pub const APPLICATION_VND_OMA_LWM2M_JSON: Self = Self(11543);
+    /// application/vnd.oma.lwm2m+cbor
+    ///
+    /// Source: OMA-TS-LightweightM2M-V1_2
+    pub const APPLICATION_VND_OMA_LWM2M_CBOR: Self = Self(11544);
 
     /// A Content-Format without a named constant, such as one for experimental use.
     pub const fn new(id: u16) -> Self {

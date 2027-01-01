@@ -3,6 +3,7 @@ use crate::Code;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[repr(u8)]
+#[non_exhaustive]
 /// Request codes for CoAP messages
 pub enum RequestCode {
     /// See [`Code::GET`].
@@ -24,6 +25,7 @@ pub enum RequestCode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[repr(u8)]
+#[non_exhaustive]
 /// Response codes for CoAP packets
 pub enum ResponseCode {
     /// See [`Code::CREATED`].
@@ -66,6 +68,8 @@ pub enum ResponseCode {
     UnsupportedContentFormat = Code::UNSUPPORTED_CONTENT_FORMAT.0,
     /// See [`Code::UNPROCESSABLE_ENTITY`].
     UnprocessableEntity = Code::UNPROCESSABLE_ENTITY.0,
+    /// See [`Code::TOO_MANY_REQUESTS`].
+    TooManyRequests = Code::TOO_MANY_REQUESTS.0,
 
     /// See [`Code::INTERNAL_SERVER_ERROR`].
     InternalServerError = Code::INTERNAL_SERVER_ERROR.0,
@@ -79,6 +83,8 @@ pub enum ResponseCode {
     GatewayTimeout = Code::GATEWAY_TIMEOUT.0,
     /// See [`Code::PROXYING_NOT_SUPPORTED`].
     ProxyingNotSupported = Code::PROXYING_NOT_SUPPORTED.0,
+    /// See [`Code::HOP_LIMIT_REACHED`].
+    HopLimitReached = Code::HOP_LIMIT_REACHED.0,
 }
 
 impl From<RequestCode> for u8 {
