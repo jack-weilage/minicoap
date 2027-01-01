@@ -71,8 +71,6 @@ fn write_ext(buf: &mut [u8], offset: usize, ext: &ExtBytes) -> Result<usize, Coa
     }
 }
 
-/// State for receiving the buffer.
-pub struct NeedsBuffer;
 /// State for constructing the header.
 pub struct NeedsHeader;
 /// State for adding the message ID.
@@ -87,6 +85,22 @@ pub struct NeedsPayload;
 pub struct Complete;
 
 /// Builder for CoAP messages.
+///
+/// `State` is the next step, so that the compiler refuses steps that are missing or out of order.
+/// Name it to write a function for a part of the message:
+///
+/// ```
+/// use minicoap::{CoapBuildError, MessageBuilder, NeedsPayload, OptionNumber};
+///
+/// fn sensor_path<'buf>(
+///     message: MessageBuilder<'buf, NeedsPayload>,
+///     name: &str,
+/// ) -> Result<MessageBuilder<'buf, NeedsPayload>, CoapBuildError> {
+///     message
+///         .option(OptionNumber::URI_PATH, b"sensors")?
+///         .option_string(OptionNumber::URI_PATH, name)
+/// }
+/// ```
 pub struct MessageBuilder<'buf, State> {
     buffer: &'buf mut [u8],
     /// Header bytes: version/type/token length, code, and message ID. Kept here so
@@ -105,7 +119,7 @@ impl<'buf, State> MessageBuilder<'buf, State> {
     }
 }
 
-impl<'buf> MessageBuilder<'buf, NeedsBuffer> {
+impl<'buf> MessageBuilder<'buf, NeedsHeader> {
     /// Create a new packet builder with the given buffer. The buffer must be at least 4 bytes long.
     pub fn new(buffer: &'buf mut [u8]) -> BuilderResult<'buf, NeedsHeader> {
         if buffer.len() < 4 {
