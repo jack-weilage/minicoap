@@ -2,8 +2,6 @@
 #![no_std]
 #![deny(clippy::cargo, missing_docs)]
 #![warn(clippy::all)]
-// CoAP codes are conventionally written `c.dd` (2.05, 4.04), so `coap_code!(2, 05)` is intentional.
-#![allow(clippy::zero_prefixed_literal)]
 
 mod builder;
 mod code;
@@ -35,6 +33,8 @@ pub use typed_code::{RequestCode, ResponseCode};
 macro_rules! coap_code {
     ($class:expr, $detail:expr) => {{
         const CLASS: u8 = $class;
+        // Codes are written as 4.04, so the leading zero is intentional.
+        #[allow(clippy::zero_prefixed_literal)]
         const DETAIL: u8 = $detail;
 
         const {
