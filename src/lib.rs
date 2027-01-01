@@ -3,6 +3,7 @@
 #![deny(clippy::cargo, missing_docs)]
 #![warn(clippy::all)]
 
+mod block;
 mod builder;
 mod code;
 mod content_format;
@@ -11,6 +12,7 @@ mod option_number;
 mod parser;
 mod typed_code;
 
+pub use block::{Block, BlockAssembler, BlockSize, CoapBlockError};
 pub use builder::{
     Complete, MessageBuilder, NeedsEmptyMessageId, NeedsHeader, NeedsMessageId, NeedsPayload,
     NeedsToken,
