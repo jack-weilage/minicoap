@@ -91,7 +91,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             _ => {}
         }
     }
-    assert_eq!(message.payload, Some(b"OK".as_slice()));
+    assert_eq!(message.payload, b"OK");
     Ok(())
 }
 ```
@@ -177,6 +177,10 @@ any other number, use a binding in place of the `UnknownOption(n)` pattern.
 The builder now takes anything that converts to an `OptionNumber` or a `Code`, not to a `u16`
 or a `u8`. Constants and plain numbers stay as they are. A type of your own needs a `From`
 for the new type.
+
+`Message::payload` is now a slice, which is empty for a message without a payload. Write
+`msg.payload` for `msg.payload.unwrap_or(&[])`, and `!msg.payload.is_empty()` for
+`msg.payload.is_some()`.
 
 `Message` can gain fields in later releases. Add `..` to patterns that take it apart.
 
