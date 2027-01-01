@@ -174,6 +174,8 @@ any other number, use a binding in place of the `UnknownOption(n)` pattern.
 `header()` now gives an error for code 0.00, so add a `?` after it. Use `empty()` or
 `ping()` for Empty messages. `no_token()` cannot fail anymore, so remove its `?`.
 
+`Message` can gain fields in later releases. Add `..` to patterns that take it apart.
+
 `Message::code` now holds a `Code`. Compare it directly with a named constant
 such as `Code::GET`, or use `u8::from(msg.code)` when you need the wire byte.
 `coap_code!` gives a `Code` too, so comparisons such as `msg.code == coap_code!(0, 02)`
