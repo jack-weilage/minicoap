@@ -49,6 +49,24 @@ fn encode_length(len: usize) -> Result<(u8, ExtBytes), CoapBuildError> {
     }
 }
 
+/// Copy `N` to `2 * N` bytes as the first `N` and the last `N`, which can overlap. Returns
+/// whether `src` has such a length.
+fn copy_ends<const N: usize>(dest: &mut [u8], src: &[u8]) -> bool {
+    if src.len() > 2 * N || src.len() != dest.len() {
+        return false;
+    }
+    let (Some(first), Some(last)) = (src.first_chunk::<N>(), src.last_chunk()) else {
+        return false;
+    };
+    if let Some(slot) = dest.first_chunk_mut() {
+        *slot = *first;
+    }
+    if let Some(slot) = dest.last_chunk_mut::<N>() {
+        *slot = *last;
+    }
+    true
+}
+
 /// Copy `src` into `buf` at `offset`. Returns the offset just past the written bytes.
 fn write_bytes(buf: &mut [u8], offset: usize, src: &[u8]) -> Result<usize, CoapBuildError> {
     let end = offset
@@ -57,8 +75,14 @@ fn write_bytes(buf: &mut [u8], offset: usize, src: &[u8]) -> Result<usize, CoapB
     let Some(dest) = buf.get_mut(offset..end) else {
         return Err(CoapBuildError::BufferTooSmall);
     };
-    for (slot, byte) in dest.iter_mut().zip(src) {
-        *slot = *byte;
+    // The loop becomes a call to memcpy, which is slow for a few bytes. Small processors keep it:
+    // many cannot move several bytes at once from any address.
+    let copied = cfg!(target_pointer_width = "64")
+        && (copy_ends::<4>(dest, src) || copy_ends::<2>(dest, src) || copy_ends::<1>(dest, src));
+    if !copied {
+        for (slot, byte) in dest.iter_mut().zip(src) {
+            *slot = *byte;
+        }
     }
     Ok(end)
 }
@@ -406,6 +430,24 @@ impl<'buf> MessageBuilder<'buf, Complete> {
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[test]
+    fn write_bytes_copies_every_length() {
+        let src: [u8; 40] = core::array::from_fn(|index| index as u8 + 1);
+
+        for len in 0..=src.len() {
+            let mut buf = [0xee; 44];
+            assert_eq!(write_bytes(&mut buf, 2, &src[..len]), Ok(2 + len));
+
+            assert_eq!(buf[2..2 + len], src[..len]);
+            assert!(
+                buf[..2]
+                    .iter()
+                    .chain(&buf[2 + len..])
+                    .all(|&byte| byte == 0xee)
+            );
+        }
+    }
 
     #[test]
     fn test_no_token() -> Result<(), CoapBuildError> {
