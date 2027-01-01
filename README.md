@@ -53,8 +53,8 @@ fn main() -> Result<(), CoapBuildError> {
         .request(MessageType::Confirmable, RequestCode::Get)
         .message_id(0x1234)
         .token(&[1, 2, 3, 4])?
-        .option(OptionNumber::UriPath, b"temperature")?
-        .option(OptionNumber::UriPath, b"sensor")?
+        .option(OptionNumber::URI_PATH, b"temperature")?
+        .option(OptionNumber::URI_PATH, b"sensor")?
         .no_payload()
         .build();
 
@@ -82,11 +82,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     for option in message.options {
         match option.number {
-            OptionNumber::UriPath => println!("URI path segment: {}", option.as_str()?),
-            OptionNumber::ContentFormat => {
+            OptionNumber::URI_PATH => println!("URI path segment: {}", option.as_str()?),
+            OptionNumber::CONTENT_FORMAT => {
                 let value = option.as_uint().ok_or("invalid integer option")?;
                 let format = ContentFormat::from(u16::try_from(value)?);
-                assert_eq!(format, ContentFormat::TextPlain);
+                assert_eq!(format, ContentFormat::TEXT_PLAIN);
             }
             _ => {}
         }
@@ -110,12 +110,12 @@ fn main() -> Result<(), CoapBuildError> {
         .request(MessageType::Confirmable, RequestCode::Get)
         .message_id(1)
         .no_token()?
-        .option(OptionNumber::Etag, &[1, 2, 3, 4])?;
+        .option(OptionNumber::ETAG, &[1, 2, 3, 4])?;
 
     for segment in ["api", "v1"] {
-        builder = builder.option_string(OptionNumber::UriPath, segment)?;
+        builder = builder.option_string(OptionNumber::URI_PATH, segment)?;
     }
-    let packet = builder.option_uint(OptionNumber::Accept, 50u16)?.no_payload().build();
+    let packet = builder.option_uint(OptionNumber::ACCEPT, 50u16)?.no_payload().build();
     assert!(packet.ends_with(&[50]));
     Ok(())
 }
@@ -134,7 +134,7 @@ fn main() -> Result<(), CoapBuildError> {
         .response(MessageType::Acknowledgement, ResponseCode::Content)
         .message_id(0x1234)
         .no_token()?
-        .option_uint(OptionNumber::ContentFormat, ContentFormat::TextPlain)?
+        .option_uint(OptionNumber::CONTENT_FORMAT, ContentFormat::TEXT_PLAIN)?
         .payload(b"Hello, CoAP!")?
         .build();
 
@@ -143,7 +143,12 @@ fn main() -> Result<(), CoapBuildError> {
 }
 ```
 
-### Migrating message codes from 0.3
+### Migrating from 0.3
+
+`OptionNumber` and `ContentFormat` are now types with named constants, like `Code`.
+Write `OptionNumber::URI_PATH` for `OptionNumber::UriPath`, and `OptionNumber::new(65000)`
+for `OptionNumber::UnknownOption(65000)` or `ContentFormat::Unknown(65000)`. To match
+any other number, use a binding in place of the `UnknownOption(n)` pattern.
 
 `Message::code` now holds a `Code`. Compare it directly with a named constant
 such as `Code::GET`, or use `u8::from(msg.code)` when you need the wire byte.
