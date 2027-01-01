@@ -110,8 +110,8 @@ pub struct Message<'a> {
     pub message_id: u16,
     /// Collection of options in the message
     pub options: CoapOptions<'a>,
-    /// Optional payload data
-    pub payload: Option<&'a [u8]>,
+    /// Payload data, which is empty if there is none
+    pub payload: &'a [u8],
 }
 
 impl<'a> Message<'a> {
@@ -144,9 +144,9 @@ impl<'a> Message<'a> {
         let mut cursor = CoapOptions { data: body }.into_iter();
         let payload = loop {
             match cursor.data {
-                [] => break None,
+                [] => break cursor.data,
                 [0xff] => return Err(CoapParseError::PayloadMarkerWithoutPayload),
-                [0xff, payload @ ..] => break Some(payload),
+                [0xff, payload @ ..] => break payload,
                 _ => {
                     cursor.try_next_option()?;
                 }
@@ -378,7 +378,7 @@ mod tests {
         assert_eq!(message.code, Code::GET);
         assert_eq!(message.message_id, 0x1234);
         assert_eq!(message.token, &[]);
-        assert!(message.payload.is_none());
+        assert!(message.payload.is_empty());
         assert!(message.is_request());
         assert!(!message.is_response());
         assert!(!message.is_empty());
@@ -423,7 +423,7 @@ mod tests {
         let message = Message::parse(packet).unwrap();
 
         assert_eq!(message.message_type, MessageType::NonConfirmable);
-        assert_eq!(message.payload, Some(&payload_data[..]));
+        assert_eq!(message.payload, payload_data);
     }
 
     #[test]
