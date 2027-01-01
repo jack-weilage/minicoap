@@ -3,6 +3,24 @@ use crate::{Code, MessageType, OptionNumber, VERSION};
 
 type ParseResult<T> = core::result::Result<T, CoapParseError>;
 
+/// The delta and length of an option of which at least one has an extension, and what follows.
+#[cold]
+fn read_extensions(delta: u8, length: u8, mut bytes: &[u8]) -> ParseResult<(u16, usize, &[u8])> {
+    if delta == 15 {
+        return Err(CoapParseError::InvalidOptionDelta);
+    }
+    if length == 15 {
+        return Err(CoapParseError::InvalidOptionLength);
+    }
+
+    // Check both extensions for truncation before checking for numeric overflow.
+    let delta = read_field(delta, &mut bytes)?;
+    let length = read_field(length, &mut bytes)?;
+    let delta = u16::try_from(delta).map_err(|_| CoapParseError::InvalidOptionDelta)?;
+    let length = usize::try_from(length).map_err(|_| CoapParseError::InvalidOptionLength)?;
+    Ok((delta, length, bytes))
+}
+
 // The caller rejects reserved nibbles before consuming either extension.
 fn read_field(nibble: u8, bytes: &mut &[u8]) -> ParseResult<u32> {
     match nibble {
@@ -306,26 +324,23 @@ pub struct OptionIterator<'a> {
 }
 
 impl<'a> OptionIterator<'a> {
+    #[inline]
     fn try_next_option(&mut self) -> ParseResult<CoapOption<'a>> {
-        let (&header, mut rest) = self
+        let (&first, rest) = self
             .data
             .split_first()
             .ok_or(CoapParseError::MessageTooShort)?;
-        let delta = header >> 4;
-        let length = header & 15;
-        if delta == 15 {
-            return Err(CoapParseError::InvalidOptionDelta);
-        }
-        if length == 15 {
-            return Err(CoapParseError::InvalidOptionLength);
-        }
-
-        // Check both extensions for truncation before checking for numeric overflow.
-        let delta = read_field(delta, &mut rest)?;
-        let length = read_field(length, &mut rest)?;
-        let number = u16::try_from(u32::from(self.current_option_number) + delta)
-            .map_err(|_| CoapParseError::InvalidOptionDelta)?;
-        let length = usize::try_from(length).map_err(|_| CoapParseError::InvalidOptionLength)?;
+        let (delta, length) = (first >> 4, first & 15);
+        // Nearly every option is small enough to have no extensions.
+        let (delta, length, rest) = if delta < 13 && length < 13 {
+            (delta.into(), length.into(), rest)
+        } else {
+            read_extensions(delta, length, rest)?
+        };
+        let number = self
+            .current_option_number
+            .checked_add(delta)
+            .ok_or(CoapParseError::InvalidOptionDelta)?;
         let (value, remaining) = rest
             .split_at_checked(length)
             .ok_or(CoapParseError::MessageTooShort)?;
@@ -341,6 +356,7 @@ impl<'a> OptionIterator<'a> {
 impl<'a> Iterator for OptionIterator<'a> {
     type Item = CoapOption<'a>;
 
+    #[inline]
     fn next(&mut self) -> Option<Self::Item> {
         // Public iterators only contain options already validated by Message::parse.
         self.try_next_option().ok()
