@@ -1,7 +1,6 @@
 use crate::Code;
-use num_enum::IntoPrimitive;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, IntoPrimitive)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[repr(u8)]
 /// Request codes for CoAP messages
@@ -22,7 +21,7 @@ pub enum RequestCode {
     IPatch = Code::IPATCH.0,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, IntoPrimitive)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[repr(u8)]
 /// Response codes for CoAP packets
@@ -80,6 +79,18 @@ pub enum ResponseCode {
     GatewayTimeout = Code::GATEWAY_TIMEOUT.0,
     /// See [`Code::PROXYING_NOT_SUPPORTED`].
     ProxyingNotSupported = Code::PROXYING_NOT_SUPPORTED.0,
+}
+
+impl From<RequestCode> for u8 {
+    fn from(code: RequestCode) -> Self {
+        code as u8
+    }
+}
+
+impl From<ResponseCode> for u8 {
+    fn from(code: ResponseCode) -> Self {
+        code as u8
+    }
 }
 
 impl From<RequestCode> for Code {

@@ -518,7 +518,7 @@ mod test {
             .header(MessageType::Confirmable, Code::GET)
             .message_id(0x1234)
             .no_token()?
-            .option_uint(OptionNumber::Accept, 0u8)?
+            .option_uint(OptionNumber::ACCEPT, 0u8)?
             .no_payload()
             .build();
 
@@ -528,7 +528,7 @@ mod test {
         let accept_opt = msg
             .options
             .into_iter()
-            .find(|o| o.number == OptionNumber::Accept)
+            .find(|o| o.number == OptionNumber::ACCEPT)
             .unwrap();
 
         // RFC 7252 Section 3.2: 0 is represented as empty
@@ -546,7 +546,7 @@ mod test {
             .header(MessageType::Confirmable, Code::GET)
             .message_id(0x1234)
             .no_token()?
-            .option_uint(OptionNumber::MaxAge, 60u32)?
+            .option_uint(OptionNumber::MAX_AGE, 60u32)?
             .no_payload()
             .build();
 
@@ -555,7 +555,7 @@ mod test {
         let max_age_opt = msg
             .options
             .into_iter()
-            .find(|o| o.number == OptionNumber::MaxAge)
+            .find(|o| o.number == OptionNumber::MAX_AGE)
             .unwrap();
 
         assert_eq!(max_age_opt.as_uint(), Some(60));
@@ -572,7 +572,7 @@ mod test {
             .header(MessageType::Confirmable, Code::GET)
             .message_id(0x1234)
             .no_token()?
-            .option_uint(OptionNumber::Accept, 50u8)?
+            .option_uint(OptionNumber::ACCEPT, 50u8)?
             .no_payload()
             .build();
 
@@ -587,7 +587,7 @@ mod test {
             .header(MessageType::Confirmable, Code::GET)
             .message_id(0x1234)
             .no_token()?
-            .option_uint(OptionNumber::UriPort, 8080u16)?
+            .option_uint(OptionNumber::URI_PORT, 8080u16)?
             .no_payload()
             .build();
 
@@ -601,7 +601,7 @@ mod test {
             .header(MessageType::Confirmable, Code::GET)
             .message_id(0x1234)
             .no_token()?
-            .option_uint(OptionNumber::MaxAge, 86400u32)?
+            .option_uint(OptionNumber::MAX_AGE, 86400u32)?
             .no_payload()
             .build();
 
@@ -624,7 +624,7 @@ mod test {
                 .header(MessageType::Confirmable, Code::GET)
                 .message_id(0x1234)
                 .no_token()?
-                .option_uint(OptionNumber::MaxAge, value)?
+                .option_uint(OptionNumber::MAX_AGE, value)?
                 .no_payload()
                 .build();
 
@@ -633,7 +633,7 @@ mod test {
             let opt = msg
                 .options
                 .into_iter()
-                .find(|o| o.number == OptionNumber::MaxAge)
+                .find(|o| o.number == OptionNumber::MAX_AGE)
                 .unwrap();
 
             assert_eq!(opt.as_uint(), Some(value), "Failed for value {}", value);
@@ -666,7 +666,7 @@ mod test {
             .header(MessageType::Confirmable, Code::GET)
             .message_id(0x10)
             .no_token()?
-            .option(OptionNumber::UriPath, b"a")?
+            .option(OptionNumber::URI_PATH, b"a")?
             .no_payload()
             .build();
 
@@ -682,7 +682,7 @@ mod test {
             .header(MessageType::Confirmable, Code::GET)
             .message_id(0x10)
             .no_token()?
-            .option(OptionNumber::UriPath, b"a");
+            .option(OptionNumber::URI_PATH, b"a");
 
         assert!(matches!(result, Err(CoapBuildError::BufferTooSmall)));
         Ok(())
@@ -697,7 +697,7 @@ mod test {
             .header(MessageType::Confirmable, Code::PUT)
             .message_id(0x22)
             .no_token()?
-            .option(OptionNumber::UriPath, &value)?
+            .option(OptionNumber::URI_PATH, &value)?
             .no_payload()
             .build();
 
@@ -720,7 +720,7 @@ mod test {
             .header(MessageType::Confirmable, Code::PUT)
             .message_id(1)
             .no_token()?
-            .option(OptionNumber::UriPath, &value);
+            .option(OptionNumber::URI_PATH, &value);
 
         assert!(matches!(
             result,

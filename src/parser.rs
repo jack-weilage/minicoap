@@ -380,11 +380,11 @@ mod tests {
             .message_id(0x5678)
             .no_token()
             .unwrap()
-            .option(OptionNumber::UriPath, b"temperature")
+            .option(OptionNumber::URI_PATH, b"temperature")
             .unwrap()
-            .option(OptionNumber::UriPath, b"sensor")
+            .option(OptionNumber::URI_PATH, b"sensor")
             .unwrap()
-            .option(OptionNumber::Accept, &[0])
+            .option(OptionNumber::ACCEPT, &[0])
             .unwrap()
             .no_payload()
             .build();
@@ -394,13 +394,13 @@ mod tests {
         let options: Vec<_> = message.options.into_iter().collect();
         assert_eq!(options.len(), 3);
 
-        assert_eq!(options[0].number, OptionNumber::UriPath);
+        assert_eq!(options[0].number, OptionNumber::URI_PATH);
         assert_eq!(options[0].value, b"temperature");
 
-        assert_eq!(options[1].number, OptionNumber::UriPath);
+        assert_eq!(options[1].number, OptionNumber::URI_PATH);
         assert_eq!(options[1].value, b"sensor");
 
-        assert_eq!(options[2].number, OptionNumber::Accept);
+        assert_eq!(options[2].number, OptionNumber::ACCEPT);
         assert_eq!(options[2].value, &[0]);
     }
 
@@ -414,9 +414,9 @@ mod tests {
             .message_id(0x0001)
             .no_token()
             .unwrap()
-            .option(OptionNumber::UriPath, b"test")
+            .option(OptionNumber::URI_PATH, b"test")
             .unwrap()
-            .option(OptionNumber::ContentFormat, &[0])
+            .option(OptionNumber::CONTENT_FORMAT, &[0])
             .unwrap()
             .no_payload()
             .build();
@@ -426,21 +426,21 @@ mod tests {
         let uri_path = message
             .options
             .into_iter()
-            .find(|opt| opt.number == OptionNumber::UriPath)
+            .find(|opt| opt.number == OptionNumber::URI_PATH)
             .map(|opt| opt.value);
         assert_eq!(uri_path, Some(&b"test"[..]));
 
         let content_format = message
             .options
             .into_iter()
-            .find(|opt| opt.number == OptionNumber::ContentFormat)
+            .find(|opt| opt.number == OptionNumber::CONTENT_FORMAT)
             .map(|opt| opt.value);
         assert_eq!(content_format, Some(&[0][..]));
 
         let missing = message
             .options
             .into_iter()
-            .find(|opt| opt.number == OptionNumber::MaxAge)
+            .find(|opt| opt.number == OptionNumber::MAX_AGE)
             .map(|opt| opt.value);
         assert_eq!(missing, None);
     }
@@ -455,11 +455,11 @@ mod tests {
             .message_id(0x0001)
             .no_token()
             .unwrap()
-            .option(OptionNumber::UriPath, b"api")
+            .option(OptionNumber::URI_PATH, b"api")
             .unwrap()
-            .option(OptionNumber::UriPath, b"v1")
+            .option(OptionNumber::URI_PATH, b"v1")
             .unwrap()
-            .option(OptionNumber::UriPath, b"resource")
+            .option(OptionNumber::URI_PATH, b"resource")
             .unwrap()
             .no_payload()
             .build();
@@ -469,7 +469,7 @@ mod tests {
         let paths: Vec<_> = message
             .options
             .into_iter()
-            .filter(|opt| opt.number == OptionNumber::UriPath)
+            .filter(|opt| opt.number == OptionNumber::URI_PATH)
             .map(|opt| opt.value)
             .collect();
         assert_eq!(paths.len(), 3);
@@ -488,9 +488,9 @@ mod tests {
             .message_id(0x0001)
             .no_token()
             .unwrap()
-            .option(OptionNumber::MaxAge, &60u32.to_be_bytes())
+            .option(OptionNumber::MAX_AGE, &60u32.to_be_bytes())
             .unwrap()
-            .option(OptionNumber::Accept, &[0])
+            .option(OptionNumber::ACCEPT, &[0])
             .unwrap()
             .no_payload()
             .build();
@@ -500,14 +500,14 @@ mod tests {
         let max_age_opt = message
             .options
             .into_iter()
-            .find(|o| o.number == OptionNumber::MaxAge)
+            .find(|o| o.number == OptionNumber::MAX_AGE)
             .unwrap();
         assert_eq!(max_age_opt.as_uint(), Some(60));
 
         let accept_opt = message
             .options
             .into_iter()
-            .find(|o| o.number == OptionNumber::Accept)
+            .find(|o| o.number == OptionNumber::ACCEPT)
             .unwrap();
         assert_eq!(accept_opt.as_uint(), Some(0));
     }
@@ -522,7 +522,7 @@ mod tests {
             .message_id(0x0001)
             .no_token()
             .unwrap()
-            .option(OptionNumber::UriPath, b"hello")
+            .option(OptionNumber::URI_PATH, b"hello")
             .unwrap()
             .no_payload()
             .build();
@@ -532,7 +532,7 @@ mod tests {
         let uri_path_opt = message
             .options
             .into_iter()
-            .find(|o| o.number == OptionNumber::UriPath)
+            .find(|o| o.number == OptionNumber::URI_PATH)
             .unwrap();
         assert_eq!(uri_path_opt.as_str(), Ok("hello"));
     }
@@ -674,7 +674,7 @@ mod tests {
             .message_id(0x0001)
             .no_token()
             .unwrap()
-            .option(OptionNumber::ContentFormat, &[0])
+            .option(OptionNumber::CONTENT_FORMAT, &[0])
             .unwrap()
             .no_payload()
             .build();
@@ -683,12 +683,12 @@ mod tests {
         let content_format_opt = message
             .options
             .into_iter()
-            .find(|opt| opt.number == OptionNumber::ContentFormat)
+            .find(|opt| opt.number == OptionNumber::CONTENT_FORMAT)
             .unwrap();
 
         assert_eq!(content_format_opt.as_uint(), Some(0));
         let cf: ContentFormat = (content_format_opt.as_uint().unwrap() as u16).into();
-        assert_eq!(cf, ContentFormat::TextPlain);
+        assert_eq!(cf, ContentFormat::TEXT_PLAIN);
 
         // Test with ApplicationJson (50)
         let mut buffer = [0; 128];
@@ -698,7 +698,7 @@ mod tests {
             .message_id(0x0001)
             .no_token()
             .unwrap()
-            .option(OptionNumber::ContentFormat, &[50])
+            .option(OptionNumber::CONTENT_FORMAT, &[50])
             .unwrap()
             .no_payload()
             .build();
@@ -707,12 +707,12 @@ mod tests {
         let content_format_opt = message
             .options
             .into_iter()
-            .find(|opt| opt.number == OptionNumber::ContentFormat)
+            .find(|opt| opt.number == OptionNumber::CONTENT_FORMAT)
             .unwrap();
 
         assert_eq!(content_format_opt.as_uint(), Some(50));
         let cf: ContentFormat = (content_format_opt.as_uint().unwrap() as u16).into();
-        assert_eq!(cf, ContentFormat::ApplicationJson);
+        assert_eq!(cf, ContentFormat::APPLICATION_JSON);
 
         // Test with unknown content format
         let mut buffer = [0; 128];
@@ -722,7 +722,7 @@ mod tests {
             .message_id(0x0001)
             .no_token()
             .unwrap()
-            .option(OptionNumber::ContentFormat, &[99])
+            .option(OptionNumber::CONTENT_FORMAT, &[99])
             .unwrap()
             .no_payload()
             .build();
@@ -731,11 +731,11 @@ mod tests {
         let content_format_opt = message
             .options
             .into_iter()
-            .find(|opt| opt.number == OptionNumber::ContentFormat)
+            .find(|opt| opt.number == OptionNumber::CONTENT_FORMAT)
             .unwrap();
 
         assert_eq!(content_format_opt.as_uint(), Some(99));
         let cf: ContentFormat = (content_format_opt.as_uint().unwrap() as u16).into();
-        assert_eq!(cf, ContentFormat::Unknown(99));
+        assert_eq!(cf, ContentFormat::new(99));
     }
 }
