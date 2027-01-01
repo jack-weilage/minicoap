@@ -8,9 +8,9 @@ use core::fmt;
 ///
 /// let mut buffer = [0; 16];
 /// let packet = MessageBuilder::new(&mut buffer)?
-///     .header(MessageType::Confirmable, Code::GET)
+///     .header(MessageType::Confirmable, Code::GET)?
 ///     .message_id(42)
-///     .no_token()?
+///     .no_token()
 ///     .no_payload()
 ///     .build();
 /// let message = Message::parse(packet)?;
@@ -376,15 +376,16 @@ mod tests {
 
     #[test]
     fn every_wire_code_round_trips() {
-        for byte in u8::MIN..=u8::MAX {
+        // 0.00 is the Empty message, which has a builder of its own.
+        for byte in 1..=u8::MAX {
             let code = Code::from(byte);
             let mut buffer = [0; 4];
             let packet = MessageBuilder::new(&mut buffer)
                 .unwrap()
                 .header(MessageType::Confirmable, code)
+                .unwrap()
                 .message_id(42)
                 .no_token()
-                .unwrap()
                 .no_payload()
                 .build();
             assert_eq!(packet[1], byte);

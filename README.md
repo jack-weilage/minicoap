@@ -109,7 +109,7 @@ fn main() -> Result<(), CoapBuildError> {
     let mut builder = MessageBuilder::new(&mut buffer)?
         .request(MessageType::Confirmable, RequestCode::Get)
         .message_id(1)
-        .no_token()?
+        .no_token()
         .option(OptionNumber::ETAG, &[1, 2, 3, 4])?;
 
     for segment in ["api", "v1"] {
@@ -133,7 +133,7 @@ fn main() -> Result<(), CoapBuildError> {
     let response = MessageBuilder::new(&mut buffer)?
         .response(MessageType::Acknowledgement, ResponseCode::Content)
         .message_id(0x1234)
-        .no_token()?
+        .no_token()
         .option_uint(OptionNumber::CONTENT_FORMAT, ContentFormat::TEXT_PLAIN)?
         .payload(b"Hello, CoAP!")?
         .build();
@@ -167,6 +167,12 @@ assert_eq!(receive(&[0x40, 0x01, 0x12, 0x34, 0xb4]), Some([0x70, 0x00, 0x12, 0x3
 Write `OptionNumber::URI_PATH` for `OptionNumber::UriPath`, and `OptionNumber::new(65000)`
 for `OptionNumber::UnknownOption(65000)` or `ContentFormat::Unknown(65000)`. To match
 any other number, use a binding in place of the `UnknownOption(n)` pattern.
+
+`payload(&[])` now builds a message without a payload, so `CoapBuildError` no longer has
+`PayloadMarkerWithoutPayload`.
+
+`header()` now gives an error for code 0.00, so add a `?` after it. Use `empty()` or
+`ping()` for Empty messages. `no_token()` cannot fail anymore, so remove its `?`.
 
 `Message::code` now holds a `Code`. Compare it directly with a named constant
 such as `Code::GET`, or use `u8::from(msg.code)` when you need the wire byte.

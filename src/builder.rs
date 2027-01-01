@@ -129,14 +129,22 @@ impl<'buf> MessageBuilder<'buf, NeedsHeader> {
     /// Pass a named [`Code`](crate::Code) such as [`Code::GET`](crate::Code::GET),
     /// a parsed [`Message::code`](crate::Message::code), or a raw wire byte.
     ///
-    /// For an Empty message (code 0.00) use [`empty`](Self::empty) or [`ping`](Self::ping).
-    /// An Empty message must not carry a token, options or a payload, and this method cannot
-    /// check that for a raw code.
+    /// Returns [`CoapBuildError::EmptyCode`] for the code 0.00, which belongs to Empty messages.
+    /// Use [`empty`](Self::empty) or [`ping`](Self::ping) for those.
     pub fn header(
-        mut self,
+        self,
         msg_type: MessageType,
         code: impl Into<u8>,
-    ) -> MessageBuilder<'buf, NeedsMessageId> {
+    ) -> BuilderResult<'buf, NeedsMessageId> {
+        let code = Code::from(code.into());
+        if code.is_empty() {
+            return Err(CoapBuildError::EmptyCode);
+        }
+
+        Ok(self.start(msg_type, code))
+    }
+
+    fn start<Next>(mut self, msg_type: MessageType, code: Code) -> MessageBuilder<'buf, Next> {
         // ver 0..2 | msg_type 2..4 | token_len 4..8 (set later)
         self.head[0] = (u8::from(Version::V1) << 6) | (u8::from(msg_type)) << 4;
         self.head[1] = code.into();
@@ -165,7 +173,7 @@ impl<'buf> MessageBuilder<'buf, NeedsHeader> {
         msg_type: MessageType,
         code: crate::RequestCode,
     ) -> MessageBuilder<'buf, NeedsMessageId> {
-        self.header(msg_type, code)
+        self.start(msg_type, code.into())
     }
 
     /// Construct a response with a code from the corresponding family.
@@ -181,7 +189,7 @@ impl<'buf> MessageBuilder<'buf, NeedsHeader> {
         msg_type: MessageType,
         code: crate::ResponseCode,
     ) -> MessageBuilder<'buf, NeedsMessageId> {
-        self.header(msg_type, code)
+        self.start(msg_type, code.into())
     }
 
     /// Construct an Empty message (code 0.00).
@@ -214,15 +222,7 @@ impl<'buf> MessageBuilder<'buf, NeedsHeader> {
     ///     .no_token();
     /// ```
     pub fn empty(self, msg_type: MessageType) -> MessageBuilder<'buf, NeedsEmptyMessageId> {
-        let builder = self.header(msg_type, Code::EMPTY);
-
-        MessageBuilder {
-            buffer: builder.buffer,
-            head: builder.head,
-            offset: builder.offset,
-            last_option_number: builder.last_option_number,
-            _state: PhantomData,
-        }
+        self.start(msg_type, Code::EMPTY)
     }
 
     /// Construct a ping: an Empty Confirmable message, which the peer answers with a Reset.
@@ -295,17 +295,19 @@ impl<'buf> MessageBuilder<'buf, NeedsToken> {
     }
 
     /// Skip adding a token (uses a zero-length token)
-    pub fn no_token(self) -> BuilderResult<'buf, NeedsPayload> {
-        // TKL is already set to 0. Write the header bytes into the buffer.
-        write_bytes(self.buffer, 0, &self.head)?;
+    pub fn no_token(self) -> MessageBuilder<'buf, NeedsPayload> {
+        // `new` checked that the buffer holds the 4-byte header.
+        if let Some(header) = self.buffer.first_chunk_mut() {
+            *header = self.head;
+        }
 
-        Ok(MessageBuilder {
+        MessageBuilder {
             buffer: self.buffer,
             head: self.head,
             offset: self.offset,
             last_option_number: self.last_option_number,
             _state: PhantomData,
-        })
+        }
     }
 }
 
@@ -361,10 +363,10 @@ impl<'buf> MessageBuilder<'buf, NeedsPayload> {
         self.option(option_number, bytes.get(start..).unwrap_or(&[]))
     }
 
-    /// Add a payload to the packet.
+    /// Add a payload to the packet. An empty payload is the same as [`no_payload`](Self::no_payload).
     pub fn payload(mut self, payload: &[u8]) -> BuilderResult<'buf, Complete> {
         if payload.is_empty() {
-            return Err(CoapBuildError::PayloadMarkerWithoutPayload);
+            return Ok(self.no_payload());
         }
 
         let cursor = write_bytes(self.buffer, self.offset, &[0xFF])?;
@@ -417,9 +419,9 @@ mod test {
         let mut tx_buf = [0; 128];
 
         let packet = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::GET)
+            .header(MessageType::Confirmable, Code::GET)?
             .message_id(0)
-            .no_token()?
+            .no_token()
             .no_payload()
             .build();
 
@@ -456,6 +458,33 @@ mod test {
             .build();
         assert_eq!(packet, &[0x40, 0x00, 0xBE, 0xEF]);
 
+        Ok(())
+    }
+
+    #[test]
+    fn empty_code_outside_an_empty_message_is_an_error() {
+        let mut tx_buf = [0; 8];
+
+        let result = MessageBuilder::new(&mut tx_buf)
+            .unwrap()
+            .header(MessageType::Confirmable, Code::EMPTY);
+
+        assert!(matches!(result, Err(CoapBuildError::EmptyCode)));
+    }
+
+    #[test]
+    fn empty_payload_is_no_payload() -> Result<(), CoapBuildError> {
+        // Exactly the header: there must be no payload marker.
+        let mut tx_buf = [0; 4];
+
+        let packet = MessageBuilder::new(&mut tx_buf)?
+            .header(MessageType::Confirmable, Code::POST)?
+            .message_id(0x1234)
+            .no_token()
+            .payload(&[])?
+            .build();
+
+        assert_eq!(packet, &[0x40, 0x02, 0x12, 0x34]);
         Ok(())
     }
 
@@ -499,7 +528,7 @@ mod test {
         let mut tx_buf = [0; 128];
 
         let packet = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::GET)
+            .header(MessageType::Confirmable, Code::GET)?
             .message_id(0x1234)
             .token(&[1, 2, 3, 4])?
             .no_payload()
@@ -515,9 +544,9 @@ mod test {
         let mut tx_buf = [0; 128];
 
         let packet = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::GET)
+            .header(MessageType::Confirmable, Code::GET)?
             .message_id(0x1234)
-            .no_token()?
+            .no_token()
             .option_uint(OptionNumber::ACCEPT, 0u8)?
             .no_payload()
             .build();
@@ -543,9 +572,9 @@ mod test {
         let mut tx_buf = [0; 128];
 
         let packet = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::GET)
+            .header(MessageType::Confirmable, Code::GET)?
             .message_id(0x1234)
-            .no_token()?
+            .no_token()
             .option_uint(OptionNumber::MAX_AGE, 60u32)?
             .no_payload()
             .build();
@@ -569,9 +598,9 @@ mod test {
 
         // Test with u8
         let packet = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::GET)
+            .header(MessageType::Confirmable, Code::GET)?
             .message_id(0x1234)
-            .no_token()?
+            .no_token()
             .option_uint(OptionNumber::ACCEPT, 50u8)?
             .no_payload()
             .build();
@@ -584,9 +613,9 @@ mod test {
         // Test with u16
         let mut tx_buf = [0; 128];
         let packet = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::GET)
+            .header(MessageType::Confirmable, Code::GET)?
             .message_id(0x1234)
-            .no_token()?
+            .no_token()
             .option_uint(OptionNumber::URI_PORT, 8080u16)?
             .no_payload()
             .build();
@@ -598,9 +627,9 @@ mod test {
         // Test with u32
         let mut tx_buf = [0; 128];
         let packet = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::GET)
+            .header(MessageType::Confirmable, Code::GET)?
             .message_id(0x1234)
-            .no_token()?
+            .no_token()
             .option_uint(OptionNumber::MAX_AGE, 86400u32)?
             .no_payload()
             .build();
@@ -621,9 +650,9 @@ mod test {
         for &value in &test_values {
             let mut tx_buf = [0; 128];
             let packet = MessageBuilder::new(&mut tx_buf)?
-                .header(MessageType::Confirmable, Code::GET)
+                .header(MessageType::Confirmable, Code::GET)?
                 .message_id(0x1234)
-                .no_token()?
+                .no_token()
                 .option_uint(OptionNumber::MAX_AGE, value)?
                 .no_payload()
                 .build();
@@ -647,9 +676,9 @@ mod test {
         let mut tx_buf = [0; 6];
 
         let packet = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::POST)
+            .header(MessageType::Confirmable, Code::POST)?
             .message_id(0x10)
-            .no_token()?
+            .no_token()
             .payload(b"Z")?
             .build();
 
@@ -663,9 +692,9 @@ mod test {
         let mut tx_buf = [0; 6];
 
         let packet = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::GET)
+            .header(MessageType::Confirmable, Code::GET)?
             .message_id(0x10)
-            .no_token()?
+            .no_token()
             .option(OptionNumber::URI_PATH, b"a")?
             .no_payload()
             .build();
@@ -679,9 +708,9 @@ mod test {
         let mut tx_buf = [0; 5];
 
         let result = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::GET)
+            .header(MessageType::Confirmable, Code::GET)?
             .message_id(0x10)
-            .no_token()?
+            .no_token()
             .option(OptionNumber::URI_PATH, b"a");
 
         assert!(matches!(result, Err(CoapBuildError::BufferTooSmall)));
@@ -694,9 +723,9 @@ mod test {
         let value = [0xABu8; 300];
 
         let packet = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::PUT)
+            .header(MessageType::Confirmable, Code::PUT)?
             .message_id(0x22)
-            .no_token()?
+            .no_token()
             .option(OptionNumber::URI_PATH, &value)?
             .no_payload()
             .build();
@@ -717,9 +746,9 @@ mod test {
         let value = vec![0u8; 269 + usize::from(u16::MAX) + 1];
 
         let result = MessageBuilder::new(&mut tx_buf)?
-            .header(MessageType::Confirmable, Code::PUT)
+            .header(MessageType::Confirmable, Code::PUT)?
             .message_id(1)
-            .no_token()?
+            .no_token()
             .option(OptionNumber::URI_PATH, &value);
 
         assert!(matches!(
