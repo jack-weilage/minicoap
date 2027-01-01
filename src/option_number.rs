@@ -78,6 +78,15 @@ impl OptionNumber {
     ///
     /// Source: [RFC 7252 5.10.8.2](https://datatracker.ietf.org/doc/html/rfc7252#section-5.10.8.2)
     pub const IF_NONE_MATCH: Self = Self(5);
+    /// The Observe Option lets a client follow a resource over time. In a GET or FETCH request, the
+    /// value 0 registers the client as an observer and 1 deregisters it. In a response, it marks
+    /// the message as a notification, and the value is a sequence number for detecting reordering.
+    ///
+    /// The option value is a uint with 0-3 bytes. This is an elective option that is unsafe to
+    /// forward and not repeatable.
+    ///
+    /// Source: [RFC 7641 2](https://datatracker.ietf.org/doc/html/rfc7641#section-2)
+    pub const OBSERVE: Self = Self(6);
     /// The Uri-Port Option specifies the transport-layer port number of the resource.
     ///
     /// The default value of the Uri-Port Option is the destination UDP port. The default value for
@@ -101,6 +110,15 @@ impl OptionNumber {
     ///
     /// Source: [RFC 7252 5.10.7](https://datatracker.ietf.org/doc/html/rfc7252#section-5.10.7)
     pub const LOCATION_PATH: Self = Self(8);
+    /// The OSCORE Option indicates that the message is protected with Object Security for
+    /// Constrained RESTful Environments (OSCORE). The value holds the compressed COSE object
+    /// parameters needed to verify and decrypt the message.
+    ///
+    /// This is a critical option that is safe to forward, part of the cache key, and not
+    /// repeatable.
+    ///
+    /// Source: [RFC 8613 2](https://datatracker.ietf.org/doc/html/rfc8613#section-2)
+    pub const OSCORE: Self = Self(9);
     /// The Uri-Host, Uri-Port, Uri-Path, and Uri-Query Options are used to specify the target
     /// resource of a request to a CoAP origin server. Each Uri-Path Option specifies one segment of
     /// the absolute path to the resource.
@@ -139,6 +157,14 @@ impl OptionNumber {
     ///
     /// Source: [RFC 7252 5.10.1](https://datatracker.ietf.org/doc/html/rfc7252#section-5.10.1)
     pub const URI_QUERY: Self = Self(15);
+    /// The Hop-Limit Option is used to detect and prevent infinite loops between proxies. Each
+    /// proxy decrements the value, and answers with 5.08 (Hop Limit Reached) when it reaches 0.
+    ///
+    /// The option value is a uint between 1 and 255. This is an elective option that is safe to
+    /// forward and not repeatable.
+    ///
+    /// Source: [RFC 8768 3](https://datatracker.ietf.org/doc/html/rfc8768#section-3)
+    pub const HOP_LIMIT: Self = Self(16);
     /// The CoAP Accept option can be used to indicate which Content-Format is acceptable to the
     /// client. The representation format is given as a numeric Content-Format identifier that is
     /// defined in the "CoAP Content-Formats" registry (Section 12.3). If no Accept option is given,
@@ -150,6 +176,14 @@ impl OptionNumber {
     ///
     /// Source: [RFC 7252 5.10.4](https://datatracker.ietf.org/doc/html/rfc7252#section-5.10.4)
     pub const ACCEPT: Self = Self(17);
+    /// The Q-Block1 Option provides block-wise transfer of request payloads over networks with
+    /// heavy packet loss, without waiting for a response to each block. The value has the same
+    /// structure as that of [`BLOCK1`](Self::BLOCK1).
+    ///
+    /// This is a critical option.
+    ///
+    /// Source: [RFC 9177 4.1](https://datatracker.ietf.org/doc/html/rfc9177#section-4.1)
+    pub const Q_BLOCK1: Self = Self(19);
     /// The Location-Path and Location-Query Options together indicate a relative URI that consists
     /// either of an absolute path, a query string, or both. A combination of these options is
     /// included in a 2.01 (Created) response to indicate the location of the resource created as the
@@ -164,6 +198,13 @@ impl OptionNumber {
     ///
     /// Source: [RFC 7252 5.10.7](https://datatracker.ietf.org/doc/html/rfc7252#section-5.10.7)
     pub const LOCATION_QUERY: Self = Self(20);
+    /// The EDHOC Option indicates that the request payload combines an EDHOC message_3 with
+    /// OSCORE-protected data. The option carries no value.
+    ///
+    /// This is a critical option.
+    ///
+    /// Source: [RFC 9668 3.1](https://datatracker.ietf.org/doc/html/rfc9668#section-3.1)
+    pub const EDHOC: Self = Self(21);
     /// The Block2 Option provides block-wise transfer of response payloads. It indicates a
     /// block-wise transfer and describes how this specific block-wise payload forms part of the
     /// entire body being transferred. The option value is a variable-size (0 to 3 byte) unsigned
@@ -191,6 +232,14 @@ impl OptionNumber {
     ///
     /// Source: [RFC 7959 4](https://datatracker.ietf.org/doc/html/rfc7959#section-4)
     pub const SIZE2: Self = Self(28);
+    /// The Q-Block2 Option provides block-wise transfer of response payloads over networks with
+    /// heavy packet loss, without requesting each block separately. The value has the same
+    /// structure as that of [`BLOCK2`](Self::BLOCK2).
+    ///
+    /// This is a critical option.
+    ///
+    /// Source: [RFC 9177 4.1](https://datatracker.ietf.org/doc/html/rfc9177#section-4.1)
+    pub const Q_BLOCK2: Self = Self(31);
     /// The Proxy-Uri Option is used to make a request to a forward-proxy. The forward-proxy is
     /// requested to forward the request or service it from a valid cache and return the response.
     ///
@@ -306,5 +355,16 @@ mod tests {
         assert_eq!(OptionNumber::new(11), OptionNumber::URI_PATH);
         assert_eq!(OptionNumber::from(11), OptionNumber::URI_PATH);
         assert!(matches!(OptionNumber::from(65000), PRIVATE));
+    }
+
+    #[test]
+    fn properties_follow_from_the_number() {
+        // The Critical, Unsafe and NoCacheKey columns of the options' specifications.
+        assert!(!OptionNumber::OBSERVE.is_critical());
+        assert!(OptionNumber::OBSERVE.is_unsafe());
+        assert!(OptionNumber::OSCORE.is_critical());
+        assert!(!OptionNumber::OSCORE.is_unsafe());
+        assert!(OptionNumber::SIZE1.is_no_cache_key());
+        assert!(!OptionNumber::HOP_LIMIT.is_no_cache_key());
     }
 }

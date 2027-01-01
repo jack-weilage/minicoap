@@ -158,6 +158,9 @@ Replace `msg.code_class()` with `msg.code.class()` and `msg.code_detail()` with
 Formatting `msg.code` with `{}` still compiles but now gives `2.05` where it gave `69`.
 Check logs and other output that depend on the number.
 
+Matches on `RequestCode` and `ResponseCode` need a fallback arm, because later releases
+can add codes.
+
 ## License
 
 This project is dual-licensed under MIT or Apache-2.0.
