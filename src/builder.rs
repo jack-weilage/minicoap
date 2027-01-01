@@ -1,6 +1,6 @@
 use core::marker::PhantomData;
 
-use crate::{Code, MessageType, Version, error::CoapBuildError};
+use crate::{Code, MessageType, OptionNumber, Version, error::CoapBuildError};
 
 type BuilderResult<'buf, T> = core::result::Result<MessageBuilder<'buf, T>, CoapBuildError>;
 
@@ -131,12 +131,21 @@ impl<'buf> MessageBuilder<'buf, NeedsHeader> {
     ///
     /// Returns [`CoapBuildError::EmptyCode`] for the code 0.00, which belongs to Empty messages.
     /// Use [`empty`](Self::empty) or [`ping`](Self::ping) for those.
+    ///
+    /// Nothing but a code is taken for one:
+    ///
+    /// ```compile_fail,E0277
+    /// use minicoap::{MessageBuilder, MessageType};
+    /// let mut buffer = [0; 4];
+    /// MessageBuilder::new(&mut buffer).unwrap()
+    ///     .header(MessageType::Confirmable, MessageType::Reset);
+    /// ```
     pub fn header(
         self,
         msg_type: MessageType,
-        code: impl Into<u8>,
+        code: impl Into<Code>,
     ) -> BuilderResult<'buf, NeedsMessageId> {
-        let code = Code::from(code.into());
+        let code = code.into();
         if code.is_empty() {
             return Err(CoapBuildError::EmptyCode);
         }
@@ -312,13 +321,25 @@ impl<'buf> MessageBuilder<'buf, NeedsToken> {
 }
 
 impl<'buf> MessageBuilder<'buf, NeedsPayload> {
-    /// Add an option to the packet.
+    /// Add an option to the packet, by its [`OptionNumber`] or a plain number.
+    ///
+    /// Nothing but an option number is taken for one:
+    ///
+    /// ```compile_fail,E0277
+    /// use minicoap::{ContentFormat, MessageBuilder, RequestCode, MessageType};
+    /// let mut buffer = [0; 16];
+    /// MessageBuilder::new(&mut buffer).unwrap()
+    ///     .request(MessageType::Confirmable, RequestCode::Get)
+    ///     .message_id(1)
+    ///     .no_token()
+    ///     .option(ContentFormat::APPLICATION_JSON, b"");
+    /// ```
     pub fn option(
         mut self,
-        option_number: impl Into<u16>,
+        option_number: impl Into<OptionNumber>,
         value: &[u8],
     ) -> BuilderResult<'buf, NeedsPayload> {
-        let option_number = option_number.into();
+        let option_number = u16::from(option_number.into());
 
         if option_number < self.last_option_number {
             return Err(CoapBuildError::OptionNumberOutOfOrder);
@@ -343,7 +364,7 @@ impl<'buf> MessageBuilder<'buf, NeedsPayload> {
     /// Add an option with a UTF8 string value.
     pub fn option_string(
         self,
-        option_number: impl Into<u16>,
+        option_number: impl Into<OptionNumber>,
         value: &str,
     ) -> BuilderResult<'buf, NeedsPayload> {
         self.option(option_number, value.as_bytes())
@@ -354,7 +375,7 @@ impl<'buf> MessageBuilder<'buf, NeedsPayload> {
     /// The value 0 is encoded as an empty option value (zero-length).
     pub fn option_uint(
         self,
-        option_number: impl Into<u16>,
+        option_number: impl Into<OptionNumber>,
         value: impl Into<u64>,
     ) -> BuilderResult<'buf, NeedsPayload> {
         let value = value.into();
@@ -412,7 +433,6 @@ impl<'buf> MessageBuilder<'buf, Complete> {
 #[cfg(test)]
 mod test {
     use super::*;
-    use crate::OptionNumber;
 
     #[test]
     fn test_no_token() -> Result<(), CoapBuildError> {
