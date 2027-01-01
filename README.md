@@ -45,12 +45,12 @@ These examples use the upcoming 0.4 API. For the published 0.3 API, see the
 Build a confirmable GET for `/temperature/sensor` in a caller-owned buffer.
 
 ```rust
-use minicoap::{CoapBuildError, Code, MessageBuilder, MessageType, OptionNumber};
+use minicoap::{CoapBuildError, MessageBuilder, MessageType, OptionNumber, RequestCode};
 
 fn main() -> Result<(), CoapBuildError> {
     let mut buffer = [0u8; 128];
     let packet = MessageBuilder::new(&mut buffer)?
-        .header(MessageType::Confirmable, Code::GET)
+        .request(MessageType::Confirmable, RequestCode::Get)
         .message_id(0x1234)
         .token(&[1, 2, 3, 4])?
         .option(OptionNumber::UriPath, b"temperature")?
@@ -126,12 +126,12 @@ fn main() -> Result<(), CoapBuildError> {
 Build a text response to a tokenless confirmable GET with message ID `0x1234`.
 
 ```rust
-use minicoap::{CoapBuildError, Code, ContentFormat, MessageBuilder, MessageType, OptionNumber};
+use minicoap::{CoapBuildError, ContentFormat, MessageBuilder, MessageType, OptionNumber, ResponseCode};
 
 fn main() -> Result<(), CoapBuildError> {
     let mut buffer = [0; 128];
     let response = MessageBuilder::new(&mut buffer)?
-        .header(MessageType::Acknowledgement, Code::CONTENT)
+        .response(MessageType::Acknowledgement, ResponseCode::Content)
         .message_id(0x1234)
         .no_token()?
         .option_uint(OptionNumber::ContentFormat, ContentFormat::TextPlain)?
