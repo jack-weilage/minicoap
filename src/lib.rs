@@ -23,7 +23,7 @@ pub use code::Code;
 pub use content_format::ContentFormat;
 pub use error::{CoapBuildError, CoapParseError};
 pub use option_number::OptionNumber;
-pub use parser::{CoapOption, CoapOptions, Message, OptionIterator};
+pub use parser::{CoapOption, CoapOptions, Header, Message, OptionIterator};
 pub use typed_code::{RequestCode, ResponseCode};
 
 #[macro_export]
