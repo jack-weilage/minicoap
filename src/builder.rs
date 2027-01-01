@@ -50,7 +50,11 @@ fn encode_length(len: usize) -> Result<(u8, ExtBytes), CoapBuildError> {
 }
 
 /// Copy `src` into `buf` at `offset`. Returns the offset just past the written bytes.
-fn write_bytes(buf: &mut [u8], offset: usize, src: &[u8]) -> Result<usize, CoapBuildError> {
+pub(crate) fn write_bytes(
+    buf: &mut [u8],
+    offset: usize,
+    src: &[u8],
+) -> Result<usize, CoapBuildError> {
     let end = offset
         .checked_add(src.len())
         .ok_or(CoapBuildError::BufferTooSmall)?;

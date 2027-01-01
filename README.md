@@ -8,6 +8,7 @@ A tiny, `no_std`, zero-copy Rust library for parsing and building CoAP (Constrai
 - Zero-copy message parsing
 - Type-safe message builder with compile-time state checking
 - Support for all common CoAP message types, request/response codes, and options
+- Block-wise transfers in buffers you provide
 - Optional `defmt` support for embedded debugging
 - Named CoAP codes for building and parsing, with support for extension codes
 
@@ -140,6 +141,55 @@ fn main() -> Result<(), CoapBuildError> {
 
     assert!(response.ends_with(b"Hello, CoAP!"));
     Ok(())
+}
+```
+
+### Block-wise transfers
+
+A body that is too large for one message is sent in blocks. `Block` is the value of a
+Block1 or Block2 option, and `BlockAssembler` puts received blocks together in a buffer.
+
+This server sends a file in blocks of up to 256 bytes, or smaller if the client asks for it.
+
+```rust
+use minicoap::{
+    Block, BlockSize, CoapBuildError, Message, MessageBuilder, MessageType, OptionNumber,
+    ResponseCode,
+};
+
+fn send_file<'a>(
+    request: &Message,
+    file: &[u8],
+    buffer: &'a mut [u8],
+) -> Result<&'a [u8], CoapBuildError> {
+    let wanted = request
+        .options
+        .into_iter()
+        .find(|option| option.number == OptionNumber::BLOCK2);
+    let part = match wanted {
+        None => Block::first(BlockSize::B256).slice(file),
+        Some(option) => option
+            .as_block()
+            .and_then(|block| block.with_size(block.size().min(BlockSize::B256)))
+            .and_then(|block| block.slice(file)),
+    };
+
+    let response = MessageBuilder::new(buffer)?;
+    let Some((block, payload)) = part else {
+        return Ok(response
+            .response(MessageType::Acknowledgement, ResponseCode::BadRequest)
+            .message_id(request.message_id)
+            .token(request.token)?
+            .no_payload()
+            .build());
+    };
+    Ok(response
+        .response(MessageType::Acknowledgement, ResponseCode::Content)
+        .message_id(request.message_id)
+        .token(request.token)?
+        .option_uint(OptionNumber::BLOCK2, block)?
+        .payload(payload)?
+        .build())
 }
 ```
 
