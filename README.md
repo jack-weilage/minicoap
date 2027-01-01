@@ -176,6 +176,8 @@ any other number, use a binding in place of the `UnknownOption(n)` pattern.
 
 `Message::code` now holds a `Code`. Compare it directly with a named constant
 such as `Code::GET`, or use `u8::from(msg.code)` when you need the wire byte.
+`coap_code!` gives a `Code` too, so comparisons such as `msg.code == coap_code!(0, 02)`
+stay as they are.
 Replace `msg.code_class()` with `msg.code.class()` and `msg.code_detail()` with
 `msg.code.detail()`.
 

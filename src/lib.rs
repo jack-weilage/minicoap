@@ -27,7 +27,13 @@ pub use parser::{CoapOption, CoapOptions, Header, Message, OptionIterator};
 pub use typed_code::{RequestCode, ResponseCode};
 
 #[macro_export]
-/// Converts a CoAP code into a u8 value.
+/// A [`Code`] from its class and detail, checked at compile time.
+///
+/// ```
+/// use minicoap::{Code, coap_code};
+///
+/// assert_eq!(coap_code!(4, 04), Code::NOT_FOUND);
+/// ```
 macro_rules! coap_code {
     ($class:expr, $detail:expr) => {{
         const CLASS: u8 = $class;
@@ -38,7 +44,7 @@ macro_rules! coap_code {
             assert!(DETAIL <= 0b11111, "CoAP detail must be between 0 and 31");
         };
 
-        (CLASS << 5) | DETAIL
+        $crate::Code::new((CLASS << 5) | DETAIL)
     }};
 }
 
