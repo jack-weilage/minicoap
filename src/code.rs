@@ -35,7 +35,7 @@ impl Code {
     /// The GET method is safe and idempotent.
     ///
     /// Source: [RFC 7252 5.8.1](https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.1)
-    pub const GET: Self = Self(coap_code!(0, 01));
+    pub const GET: Self = coap_code!(0, 01);
     /// The POST method requests that the representation enclosed in the request be processed. The
     /// actual function performed by the POST method is determined by the origin server and
     /// dependent on the target resource. It usually results in a new resource being created or the
@@ -51,7 +51,7 @@ impl Code {
     /// POST is neither safe nor idempotent.
     ///
     /// Source: [RFC 7252 5.8.2](https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.2)
-    pub const POST: Self = Self(coap_code!(0, 02));
+    pub const POST: Self = coap_code!(0, 02);
     /// The PUT method requests that the resource identified by the request URI be updated or
     /// created with the enclosed representation. The representation format is specified by the
     /// media type and content coding given in the Content-Format Option, if provided.
@@ -68,7 +68,7 @@ impl Code {
     /// PUT is not safe but is idempotent.
     ///
     /// Source: [RFC 7252 5.8.3](https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.3)
-    pub const PUT: Self = Self(coap_code!(0, 03));
+    pub const PUT: Self = coap_code!(0, 03);
     /// The DELETE method requests that the resource identified by the request URI be deleted.
     /// A 2.02 (Deleted) Response Code SHOULD be used on success or in case the resource did not
     /// exist before the request.
@@ -76,7 +76,7 @@ impl Code {
     /// DELETE is not safe but is idempotent.
     ///
     /// Source: [RFC 7252 5.8.4](https://datatracker.ietf.org/doc/html/rfc7252#section-5.8.4)
-    pub const DELETE: Self = Self(coap_code!(0, 04));
+    pub const DELETE: Self = coap_code!(0, 04);
     /// The FETCH method is used to obtain a representation of a resource, specified by a number
     /// of request parameters. Unlike GET, which requests the full resource, FETCH allows the client
     /// to ask the server to produce a representation as described by the request parameters
@@ -93,7 +93,7 @@ impl Code {
     /// Specifically, 2.05 (Content) response codes are a typical way to respond to a FETCH request.
     ///
     /// Source: [RFC 8132 2](https://datatracker.ietf.org/doc/html/rfc8132#section-2)
-    pub const FETCH: Self = Self(coap_code!(0, 05));
+    pub const FETCH: Self = coap_code!(0, 05);
     /// The PATCH method requests that a set of changes described in the request payload be applied
     /// to the target resource. The set of changes is represented in a format identified by a media
     /// type. If the Request-URI does not point to an existing resource, the server MAY create a new
@@ -110,7 +110,7 @@ impl Code {
     /// options in the request.
     ///
     /// Source: [RFC 8132 3](https://datatracker.ietf.org/doc/html/rfc8132#section-3)
-    pub const PATCH: Self = Self(coap_code!(0, 06));
+    pub const PATCH: Self = coap_code!(0, 06);
     /// The iPATCH method is identical to the PATCH method, except that it is idempotent.
     ///
     /// A client can mark a request as idempotent by using the iPATCH method instead of the PATCH
@@ -126,7 +126,7 @@ impl Code {
     /// constrained implementations.
     ///
     /// Source: [RFC 8132 3](https://datatracker.ietf.org/doc/html/rfc8132#section-3)
-    pub const IPATCH: Self = Self(coap_code!(0, 07));
+    pub const IPATCH: Self = coap_code!(0, 07);
     /// Like HTTP 201 "Created", but only used in response to POST and PUT requests. The payload
     /// returned with the response, if any, is a representation of the action result.
     ///
@@ -138,7 +138,7 @@ impl Code {
     /// This response is not cacheable.
     ///
     /// Source: [RFC 7252 5.9.1.1](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.1.1)
-    pub const CREATED: Self = Self(coap_code!(2, 01));
+    pub const CREATED: Self = coap_code!(2, 01);
     /// This Response Code is like HTTP 204 "No Content" but only used in response to requests that
     /// cause the resource to cease being available, such as DELETE and, in certain circumstances,
     /// POST. The payload returned with the response, if any, is a representation of the action
@@ -148,7 +148,7 @@ impl Code {
     /// deleted resource as not fresh.
     ///
     /// Source: [RFC 7252 5.9.1.2](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.1.2)
-    pub const DELETED: Self = Self(coap_code!(2, 02));
+    pub const DELETED: Self = coap_code!(2, 02);
     /// This Response Code is related to HTTP 304 "Not Modified" but only used to indicate that the
     /// response identified by the entity-tag identified by the included ETag Option is valid.
     /// Accordingly, the response MUST include an ETag Option and MUST NOT include a payload.
@@ -162,7 +162,7 @@ impl Code {
     /// option-specific processing as defined by the option.)
     ///
     /// Source: [RFC 7252 5.9.1.3](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.1.3)
-    pub const VALID: Self = Self(coap_code!(2, 03));
+    pub const VALID: Self = coap_code!(2, 03);
     /// This Response Code is like HTTP 204 "No Content" but only used in response to POST and PUT
     /// requests. The payload returned with the response, if any, is a representation of the action
     /// result.
@@ -171,7 +171,7 @@ impl Code {
     /// changed resource as not fresh.
     ///
     /// Source: [RFC 7252 5.9.1.4](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.1.4)
-    pub const CHANGED: Self = Self(coap_code!(2, 04));
+    pub const CHANGED: Self = coap_code!(2, 04);
     /// This Response Code is like HTTP 200 "OK" but only used in response to GET requests.
     ///
     /// The payload returned with the response is a representation of the target resource.
@@ -180,7 +180,7 @@ impl Code {
     /// Section 5.6.1) and (if present) the ETag Option for validation (see Section 5.6.2).
     ///
     /// Source: [RFC 7252 5.9.1.5](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.1.5)
-    pub const CONTENT: Self = Self(coap_code!(2, 05));
+    pub const CONTENT: Self = coap_code!(2, 05);
     /// This success status code indicates that the transfer of this block of the request body was
     /// successful and that the server encourages sending further blocks. A final outcome of the
     /// whole block-wise request cannot yet be determined. No payload is returned with this
@@ -191,22 +191,22 @@ impl Code {
     /// more blocks.
     ///
     /// Source: [RFC 7959 2.9.1](https://datatracker.ietf.org/doc/html/rfc7959#section-2.9.1)
-    pub const CONTINUE: Self = Self(coap_code!(2, 31));
+    pub const CONTINUE: Self = coap_code!(2, 31);
     /// This Response Code is like HTTP 400 "Bad Request".
     ///
     /// Source: [RFC 7252 5.9.2.1](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.1)
-    pub const BAD_REQUEST: Self = Self(coap_code!(4, 00));
+    pub const BAD_REQUEST: Self = coap_code!(4, 00);
     /// The client is not authorized to perform the requested action.  The client SHOULD NOT repeat
     /// the request without first improving its authentication status to the server. Which specific
     /// mechanism can be used for this is outside this document's scope; see also Section 9.
     ///
     /// Source: [RFC 7252 5.9.2.2](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.2)
-    pub const UNAUTHORIZED: Self = Self(coap_code!(4, 01));
+    pub const UNAUTHORIZED: Self = coap_code!(4, 01);
     /// The request could not be understood by the server due to one or more unrecognized or
     /// malformed options. The client SHOULD NOT repeat the request without modification.
     ///
     /// Source: [RFC 7252 5.9.2.3](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.3)
-    pub const BAD_OPTION: Self = Self(coap_code!(4, 02));
+    pub const BAD_OPTION: Self = coap_code!(4, 02);
     /// This client error status code indicates that the server has not received the blocks of the
     /// request body that it needs to proceed. The client has not sent all blocks, not sent them in
     /// the order required by the server, or has sent them long enough ago that the server has
@@ -216,7 +216,7 @@ impl Code {
     /// because it is missing necessary blocks from a Block1 transfer.
     ///
     /// Source: [RFC 7959 2.9.2](https://datatracker.ietf.org/doc/html/rfc7959#section-2.9.2)
-    pub const REQUEST_ENTITY_INCOMPLETE: Self = Self(coap_code!(4, 08));
+    pub const REQUEST_ENTITY_INCOMPLETE: Self = coap_code!(4, 08);
     /// If the modification specified by a PATCH or iPATCH request causes the resource to enter an
     /// inconsistent state that the server cannot resolve, the server can return the 4.09 (Conflict)
     /// CoAP response. The server SHOULD generate a payload that includes enough information for a
@@ -228,28 +228,28 @@ impl Code {
     /// not exist.
     ///
     /// Source: [RFC 8132 3.4](https://datatracker.ietf.org/doc/html/rfc8132#section-3.4)
-    pub const CONFLICT: Self = Self(coap_code!(4, 09));
+    pub const CONFLICT: Self = coap_code!(4, 09);
     /// This Response Code is like HTTP 403 "Forbidden".
     ///
     /// Source: [RFC 7252 5.9.2.4](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.4)
-    pub const FORBIDDEN: Self = Self(coap_code!(4, 03));
+    pub const FORBIDDEN: Self = coap_code!(4, 03);
     /// This Response Code is like HTTP 404 "Not Found".
     ///
     /// Source: [RFC 7252 5.9.2.5](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.5)
-    pub const NOT_FOUND: Self = Self(coap_code!(4, 04));
+    pub const NOT_FOUND: Self = coap_code!(4, 04);
     /// This Response Code is like HTTP 405 "Method Not Allowed" but with no parallel to the
     /// "Allow" header field.
     ///
     /// Source: [RFC 7252 5.9.2.6](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.6)
-    pub const METHOD_NOT_ALLOWED: Self = Self(coap_code!(4, 05));
+    pub const METHOD_NOT_ALLOWED: Self = coap_code!(4, 05);
     /// This Response Code is like HTTP 406 "Not Acceptable", but with no response entity.
     ///
     /// Source: [RFC 7252 5.9.2.7](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.7)
-    pub const NOT_ACCEPTABLE: Self = Self(coap_code!(4, 06));
+    pub const NOT_ACCEPTABLE: Self = coap_code!(4, 06);
     /// This Response Code is like HTTP 412 "Precondition Failed".
     ///
     /// Source: [RFC 7252 5.9.2.8](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.8)
-    pub const PRECONDITION_FAILED: Self = Self(coap_code!(4, 12));
+    pub const PRECONDITION_FAILED: Self = coap_code!(4, 12);
     /// This Response Code is like HTTP 413 "Request Entity Too Large".
     ///
     /// The response SHOULD include a Size1 Option to indicate the maximum size of request entity
@@ -264,11 +264,11 @@ impl Code {
     ///
     /// Source: [RFC 7252 5.9.2.9](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.9),
     /// [RFC 7959 2.9.3](https://datatracker.ietf.org/doc/html/rfc7959#section-2.9.3)
-    pub const REQUEST_ENTITY_TOO_LARGE: Self = Self(coap_code!(4, 13));
+    pub const REQUEST_ENTITY_TOO_LARGE: Self = coap_code!(4, 13);
     /// This Response Code is like HTTP 415 "Unsupported Media Type".
     ///
     /// Source: [RFC 7252 5.9.2.10](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.2.10)
-    pub const UNSUPPORTED_CONTENT_FORMAT: Self = Self(coap_code!(4, 15));
+    pub const UNSUPPORTED_CONTENT_FORMAT: Self = coap_code!(4, 15);
     /// This situation occurs when the payload of a PATCH or FETCH request is determined to be valid
     /// (i.e., well-formed and supported) but the server is unable to or is incapable of processing
     /// the request.
@@ -287,43 +287,48 @@ impl Code {
     ///
     /// Source: [RFC 8132 2.2](https://datatracker.ietf.org/doc/html/rfc8132#section-2.2),
     /// [RFC 8132 3.4](https://datatracker.ietf.org/doc/html/rfc8132#section-3.4)
-    pub const UNPROCESSABLE_ENTITY: Self = Self(coap_code!(4, 22));
+    pub const UNPROCESSABLE_ENTITY: Self = coap_code!(4, 22);
     /// This Response Code is like HTTP 429 "Too Many Requests" but uses the Max-Age Option in
     /// place of the "Retry-After" header field to indicate the number of seconds after which to retry.
     ///
     /// Source: [RFC 8516 3](https://datatracker.ietf.org/doc/html/rfc8516#section-3)
-    pub const TOO_MANY_REQUESTS: Self = Self(coap_code!(4, 29));
+    pub const TOO_MANY_REQUESTS: Self = coap_code!(4, 29);
     /// This Response Code is like HTTP 500 "Internal Server Error".
     ///
     /// Source: [RFC 7252 5.9.3.1](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.1)
-    pub const INTERNAL_SERVER_ERROR: Self = Self(coap_code!(5, 00));
+    pub const INTERNAL_SERVER_ERROR: Self = coap_code!(5, 00);
     /// This Response Code is like HTTP 501 "Not Implemented".
     ///
     /// Source: [RFC 7252 5.9.3.2](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.2)
-    pub const NOT_IMPLEMENTED: Self = Self(coap_code!(5, 01));
+    pub const NOT_IMPLEMENTED: Self = coap_code!(5, 01);
     /// This Response Code is like HTTP 502 "Bad Gateway".
     ///
     /// Source: [RFC 7252 5.9.3.3](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.3)
-    pub const BAD_GATEWAY: Self = Self(coap_code!(5, 02));
+    pub const BAD_GATEWAY: Self = coap_code!(5, 02);
     /// This Response Code is like HTTP 503 "Service Unavailable" but uses the Max-Age Option in
     /// place of the "Retry-After" header field to indicate the number of seconds after which to retry.
     ///
     /// Source: [RFC 7252 5.9.3.4](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.4)
-    pub const SERVICE_UNAVAILABLE: Self = Self(coap_code!(5, 03));
+    pub const SERVICE_UNAVAILABLE: Self = coap_code!(5, 03);
     /// This Response Code is like HTTP 504 "Gateway Timeout".
     ///
     /// Source: [RFC 7252 5.9.3.5](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.5)
-    pub const GATEWAY_TIMEOUT: Self = Self(coap_code!(5, 04));
+    pub const GATEWAY_TIMEOUT: Self = coap_code!(5, 04);
     /// The server is unable or unwilling to act as a forward-proxy for the URI specified in the
     /// Proxy-Uri Option or using Proxy-Scheme (see Section 5.10.2).
     ///
     /// Source: [RFC 7252 5.9.3.6](https://datatracker.ietf.org/doc/html/rfc7252#section-5.9.3.6)
-    pub const PROXYING_NOT_SUPPORTED: Self = Self(coap_code!(5, 05));
+    pub const PROXYING_NOT_SUPPORTED: Self = coap_code!(5, 05);
     /// A proxy received a request whose Hop-Limit Option reached 0, which usually means that the
     /// request is in a loop.
     ///
     /// Source: [RFC 8768 3](https://datatracker.ietf.org/doc/html/rfc8768#section-3)
-    pub const HOP_LIMIT_REACHED: Self = Self(coap_code!(5, 08));
+    pub const HOP_LIMIT_REACHED: Self = coap_code!(5, 08);
+
+    /// A code from its wire byte. See [`coap_code!`](crate::coap_code) for writing one as `c.dd`.
+    pub const fn new(byte: u8) -> Self {
+        Self(byte)
+    }
 
     /// The upper three bits of the code.
     pub const fn class(self) -> u8 {
