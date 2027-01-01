@@ -13,10 +13,8 @@ mod option_number;
 mod parser;
 mod typed_code;
 
-pub use builder::MessageBuilder;
-#[doc(hidden)]
 pub use builder::{
-    Complete, NeedsBuffer, NeedsEmptyMessageId, NeedsHeader, NeedsMessageId, NeedsPayload,
+    Complete, MessageBuilder, NeedsEmptyMessageId, NeedsHeader, NeedsMessageId, NeedsPayload,
     NeedsToken,
 };
 pub use code::Code;
