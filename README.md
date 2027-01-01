@@ -143,6 +143,24 @@ fn main() -> Result<(), CoapBuildError> {
 }
 ```
 
+### Rejecting messages
+
+A Confirmable message that cannot be parsed is answered with a Reset.
+
+```rust
+use minicoap::{Header, Message};
+
+fn receive(datagram: &[u8]) -> Option<[u8; 4]> {
+    match Message::parse(datagram) {
+        Ok(_) => None, // Handle the message here.
+        Err(_) => Header::parse(datagram).ok()?.reject(),
+    }
+}
+
+// The option is cut off.
+assert_eq!(receive(&[0x40, 0x01, 0x12, 0x34, 0xb4]), Some([0x70, 0x00, 0x12, 0x34]));
+```
+
 ### Migrating from 0.3
 
 `OptionNumber` and `ContentFormat` are now types with named constants, like `Code`.

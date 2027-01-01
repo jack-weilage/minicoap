@@ -22,6 +22,77 @@ fn read_field(nibble: u8, bytes: &mut &[u8]) -> ParseResult<u32> {
     }
 }
 
+/// The fixed start of a CoAP message.
+///
+/// [`Message::parse`] gives all of this and more. Parse the header alone to answer a message that
+/// could not be parsed: the sender of a Confirmable message expects a Reset, which has to carry
+/// the message ID.
+///
+/// ```
+/// use minicoap::{Header, Message};
+///
+/// // A Confirmable GET, cut off inside an option.
+/// let datagram = [0x40, 0x01, 0x12, 0x34, 0xb4, b't'];
+/// assert!(Message::parse(&datagram).is_err());
+///
+/// let reset = Header::parse(&datagram)?.reject();
+/// assert_eq!(reset, Some([0x70, 0x00, 0x12, 0x34]));
+/// # Ok::<(), minicoap::CoapParseError>(())
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+#[non_exhaustive]
+pub struct Header {
+    /// Message type (Confirmable, Non-confirmable, Acknowledgement, Reset)
+    pub message_type: MessageType,
+    /// Message code (method for requests, response code for responses)
+    pub code: Code,
+    /// Message ID for duplicate detection and message correlation
+    pub message_id: u16,
+}
+
+impl Header {
+    /// Parse the header of a CoAP message. Whatever follows it is not looked at.
+    pub fn parse(buffer: &[u8]) -> ParseResult<Self> {
+        let [first, code, id @ ..] = buffer
+            .first_chunk::<4>()
+            .ok_or(CoapParseError::MessageTooShort)?;
+
+        let version = first >> 6;
+        if version != Version::V1.into() {
+            return Err(CoapParseError::UnknownVersion(version));
+        }
+        let message_type = match (first >> 4) & 0b11 {
+            0 => MessageType::Confirmable,
+            1 => MessageType::NonConfirmable,
+            2 => MessageType::Acknowledgement,
+            _ => MessageType::Reset,
+        };
+
+        Ok(Self {
+            message_type,
+            code: Code::from(*code),
+            message_id: u16::from_be_bytes(*id),
+        })
+    }
+
+    /// The Reset to send for a message that cannot be processed, or `None` if it is to be ignored.
+    ///
+    /// Only a Confirmable message has to be answered. This is also the answer to a ping.
+    ///
+    /// Source: [RFC 7252 4.2](https://datatracker.ietf.org/doc/html/rfc7252#section-4.2),
+    /// [RFC 7252 4.3](https://datatracker.ietf.org/doc/html/rfc7252#section-4.3)
+    pub fn reject(&self) -> Option<[u8; 4]> {
+        if self.message_type != MessageType::Confirmable {
+            return None;
+        }
+
+        let first = (u8::from(Version::V1) << 6) | (u8::from(MessageType::Reset) << 4);
+        let [hi, lo] = self.message_id.to_be_bytes();
+        Some([first, Code::EMPTY.into(), hi, lo])
+    }
+}
+
 /// Parsed CoAP message representation
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
@@ -45,39 +116,22 @@ pub struct Message<'a> {
 impl<'a> Message<'a> {
     /// Parse a CoAP message from a byte buffer
     pub fn parse(buffer: &'a [u8]) -> ParseResult<Self> {
-        if buffer.len() < 4 {
-            return Err(CoapParseError::MessageTooShort);
-        }
-
-        let version_raw = (buffer[0] >> 6) & 0b11;
-        let version = match version_raw {
-            1 => Version::V1,
-            _ => return Err(CoapParseError::UnknownVersion(version_raw)),
-        };
-
-        let message_type_raw = (buffer[0] >> 4) & 0b11;
-        // The type field is two bits, so the only remaining value is Reset (3).
-        let message_type = match message_type_raw {
-            0 => MessageType::Confirmable,
-            1 => MessageType::NonConfirmable,
-            2 => MessageType::Acknowledgement,
-            _ => MessageType::Reset,
-        };
+        let Header {
+            message_type,
+            code,
+            message_id,
+        } = Header::parse(buffer)?;
 
         let token_len = (buffer[0] & 0x0F) as usize;
         if token_len > 8 {
             return Err(CoapParseError::InvalidTokenLength(token_len));
         }
 
-        let code = Code::from(buffer[1]);
-
         // An Empty message is the 4-byte header and nothing else: no token, options or payload
         // (RFC 7252 section 4.1).
         if code.is_empty() && (token_len != 0 || buffer.len() > 4) {
             return Err(CoapParseError::EmptyMessageWithData);
         }
-
-        let message_id = u16::from_be_bytes([buffer[2], buffer[3]]);
 
         if buffer.len() < 4 + token_len {
             return Err(CoapParseError::MessageTooShort);
@@ -104,7 +158,7 @@ impl<'a> Message<'a> {
         };
 
         Ok(Message {
-            version,
+            version: Version::V1,
             message_type,
             token,
             code,
@@ -570,6 +624,25 @@ mod tests {
     fn parse_empty_message_with_data_is_rejected() {
         let result = Message::parse(&[0x40, 0x00, 0x12, 0x34, 0xAA]);
         assert_eq!(result, Err(CoapParseError::EmptyMessageWithData));
+    }
+
+    #[test]
+    fn only_confirmable_messages_are_rejected_with_a_reset() {
+        for (first, reset) in [
+            (0x40, Some([0x70, 0x00, 0xab, 0xcd])),
+            (0x50, None),
+            (0x60, None),
+            (0x70, None),
+        ] {
+            let header = Header::parse(&[first, 0x01, 0xab, 0xcd, 0xf0]).unwrap();
+            assert_eq!(header.reject(), reset);
+        }
+
+        let ping = Header::parse(&[0x40, 0x00, 0xab, 0xcd]).unwrap();
+        let reset = ping.reject().unwrap();
+        let reset = Message::parse(&reset).unwrap();
+        assert_eq!(reset.message_type, MessageType::Reset);
+        assert_eq!(reset.message_id, 0xabcd);
     }
 
     #[test]
