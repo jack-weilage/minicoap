@@ -9,11 +9,11 @@ pub enum CoapBuildError {
     BufferTooSmall,
     /// The token is longer than 8 bytes. Contains the actual length that was provided.
     TokenTooLong(usize),
-    /// A payload marker (0xFF) was added but no payload data was provided.
-    /// Use `no_payload()` instead of `payload()` when there is no payload.
-    PayloadMarkerWithoutPayload,
+    /// `header()` was given the code 0.00, which belongs to Empty messages.
+    /// Use `empty()` or `ping()` instead: an Empty message has no token, options or payload.
+    EmptyCode,
     /// Options must be added in ascending order by option number.
-    /// An attempt was made to add an option with a number less than or equal to the previous option.
+    /// An attempt was made to add an option with a number less than the previous option.
     OptionNumberOutOfOrder,
     /// The option value is longer than CoAP can encode (65804 bytes).
     ///
@@ -29,9 +29,7 @@ impl core::fmt::Display for CoapBuildError {
             CoapBuildError::TokenTooLong(len) => {
                 write!(f, "Token too long (expected <= 8, got {})", len)
             }
-            CoapBuildError::PayloadMarkerWithoutPayload => {
-                write!(f, "Payload marker without payload")
-            }
+            CoapBuildError::EmptyCode => write!(f, "Code 0.00 outside an Empty message"),
             CoapBuildError::OptionNumberOutOfOrder => write!(f, "Option number out of order"),
             CoapBuildError::OptionValueTooLong(len) => {
                 write!(f, "Option value too long (max 65804, got {len})")

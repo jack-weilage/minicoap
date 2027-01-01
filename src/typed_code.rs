@@ -124,7 +124,6 @@ mod tests {
             .request(MessageType::Confirmable, RequestCode::Get)
             .message_id(1)
             .no_token()
-            .unwrap()
             .no_payload()
             .build();
         assert_eq!(Message::parse(packet).unwrap().code, Code::GET);
@@ -133,7 +132,6 @@ mod tests {
             .response(MessageType::Acknowledgement, ResponseCode::Content)
             .message_id(1)
             .no_token()
-            .unwrap()
             .no_payload()
             .build();
         assert_eq!(Message::parse(packet).unwrap().code, Code::CONTENT);
