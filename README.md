@@ -174,6 +174,10 @@ any other number, use a binding in place of the `UnknownOption(n)` pattern.
 `header()` now gives an error for code 0.00, so add a `?` after it. Use `empty()` or
 `ping()` for Empty messages. `no_token()` cannot fail anymore, so remove its `?`.
 
+The builder now takes anything that converts to an `OptionNumber` or a `Code`, not to a `u16`
+or a `u8`. Constants and plain numbers stay as they are. A type of your own needs a `From`
+for the new type.
+
 `Message` can gain fields in later releases. Add `..` to patterns that take it apart.
 
 `Message::code` now holds a `Code`. Compare it directly with a named constant
