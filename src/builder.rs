@@ -1,6 +1,6 @@
 use core::marker::PhantomData;
 
-use crate::{Code, MessageType, OptionNumber, Version, error::CoapBuildError};
+use crate::{Code, MessageType, OptionNumber, VERSION, error::CoapBuildError};
 
 type BuilderResult<'buf, T> = core::result::Result<MessageBuilder<'buf, T>, CoapBuildError>;
 
@@ -155,7 +155,7 @@ impl<'buf> MessageBuilder<'buf, NeedsHeader> {
 
     fn start<Next>(mut self, msg_type: MessageType, code: Code) -> MessageBuilder<'buf, Next> {
         // ver 0..2 | msg_type 2..4 | token_len 4..8 (set later)
-        self.head[0] = (u8::from(Version::V1) << 6) | (u8::from(msg_type)) << 4;
+        self.head[0] = (VERSION << 6) | (u8::from(msg_type)) << 4;
         self.head[1] = code.into();
 
         self.offset = 2;

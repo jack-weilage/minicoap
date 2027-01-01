@@ -48,14 +48,8 @@ macro_rules! coap_code {
     }};
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(feature = "defmt", derive(defmt::Format))]
-#[repr(u8)]
-/// CoAP specification version
-pub enum Version {
-    /// Version 1 ([RFC 7252](https://datatracker.ietf.org/doc/html/rfc7252))
-    V1 = 0b01,
-}
+/// The only version of CoAP so far ([RFC 7252](https://datatracker.ietf.org/doc/html/rfc7252)).
+const VERSION: u8 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
@@ -90,12 +84,6 @@ pub enum MessageType {
     ///
     /// Source: [RFC 7252 1.2](https://datatracker.ietf.org/doc/html/rfc7252#section-1.2)
     Reset = 3,
-}
-
-impl From<Version> for u8 {
-    fn from(version: Version) -> Self {
-        version as u8
-    }
 }
 
 impl From<MessageType> for u8 {

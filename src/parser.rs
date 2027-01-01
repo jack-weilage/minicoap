@@ -1,5 +1,5 @@
 use crate::error::CoapParseError;
-use crate::{Code, MessageType, OptionNumber, Version};
+use crate::{Code, MessageType, OptionNumber, VERSION};
 
 type ParseResult<T> = core::result::Result<T, CoapParseError>;
 
@@ -59,7 +59,7 @@ impl Header {
             .ok_or(CoapParseError::MessageTooShort)?;
 
         let version = first >> 6;
-        if version != Version::V1.into() {
+        if version != VERSION {
             return Err(CoapParseError::UnknownVersion(version));
         }
         let message_type = match (first >> 4) & 0b11 {
@@ -87,7 +87,7 @@ impl Header {
             return None;
         }
 
-        let first = (u8::from(Version::V1) << 6) | (u8::from(MessageType::Reset) << 4);
+        let first = (VERSION << 6) | (u8::from(MessageType::Reset) << 4);
         let [hi, lo] = self.message_id.to_be_bytes();
         Some([first, Code::EMPTY.into(), hi, lo])
     }
@@ -98,8 +98,6 @@ impl Header {
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[non_exhaustive]
 pub struct Message<'a> {
-    /// CoAP protocol version
-    pub version: Version,
     /// Message type (Confirmable, Non-confirmable, Acknowledgement, Reset)
     pub message_type: MessageType,
     /// Token bytes for request/response matching
@@ -159,7 +157,6 @@ impl<'a> Message<'a> {
         };
 
         Ok(Message {
-            version: Version::V1,
             message_type,
             token,
             code,
@@ -373,7 +370,6 @@ mod tests {
 
         let message = Message::parse(packet).unwrap();
 
-        assert_eq!(message.version, Version::V1);
         assert_eq!(message.message_type, MessageType::Confirmable);
         assert_eq!(message.code, Code::GET);
         assert_eq!(message.message_id, 0x1234);

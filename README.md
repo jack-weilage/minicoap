@@ -182,6 +182,9 @@ for the new type.
 `msg.payload` for `msg.payload.unwrap_or(&[])`, and `!msg.payload.is_empty()` for
 `msg.payload.is_some()`.
 
+`Version` and `Message::version` are removed. There is only version 1, and `Message::parse`
+still returns `CoapParseError::UnknownVersion` for any other.
+
 `Message` can gain fields in later releases. Add `..` to patterns that take it apart.
 
 `Message::code` now holds a `Code`. Compare it directly with a named constant
