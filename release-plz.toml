@@ -24,3 +24,14 @@ body = """
 {% endif -%}
 {% endfor -%}
 {% endfor %}"""
+
+# The type of a commit decides its section. Breaking features mostly change or remove something, so
+# they are not "Added". Tests and refactors make no difference to users.
+commit_parsers = [
+  { message = '^feat(\(.+\))?!:', group = "changed" },
+  { message = "^feat", group = "added" },
+  { message = "^fix", group = "fixed" },
+  { message = "^perf", group = "performance" },
+  { message = '^(test|refactor)(\(.+\))?:', skip = true },
+  { message = "^.*", group = "other" },
+]
